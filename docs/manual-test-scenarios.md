@@ -29,7 +29,7 @@ Tài liệu này để bạn **tự bấm thử** từng tính năng đã làm, 
    - một file `giadoi.jpg` là **file văn bản đổi đuôi** thành `.jpg` (tạo file .txt rồi đổi tên).
 5. Muốn thử trên điện thoại: cho điện thoại và máy tính chung Wi‑Fi, chạy `npm run dev -- -H 0.0.0.0`, mở `http://<IP-máy-tính>:3000` (xem IP bằng `ipconfig`).
 
-Dọn dữ liệu thử: `npm run db:reset` (có từ M7, chưa có thì cứ để, không ảnh hưởng).
+Dọn dữ liệu thử và nạp dữ liệu mẫu: `npm run db:reset` (xóa toàn bộ DB). Chỉ thêm dữ liệu mẫu mà không xóa: `npm run db:seed`. Tài khoản mẫu: `an@demo.vn`, `binh@demo.vn`, `chi@demo.vn`, `dung@demo.vn`, `em@demo.vn`, mật khẩu `Matkhau12345`.
 
 ---
 
@@ -270,6 +270,21 @@ Chuẩn bị: 3 tài khoản An (trưởng nhóm), Bình, Chi cùng một nhóm 
 4. Tất toán hết (làm theo các dòng "Để cả nhóm hết nợ"). Bình rời nhóm: về trang chủ, nhóm biến mất; mở lại link nhóm thấy trang 404.
 5. An "Chuyển quyền" cho Chi: An thành thành viên thường (có "Rời nhóm", không có "Xóa nhóm"); Chi thành trưởng nhóm.
 6. An rời nhóm. Chi ở một mình bấm "Rời nhóm": bị từ chối, thông báo "Hãy xóa nhóm thay vì rời nhóm" (Q12); bấm "Xóa nhóm": nhóm biến mất, mã mời cũ báo không tìm thấy.
+
+---
+
+## I. Thống kê và trang chủ (M6)
+
+Chuẩn bị: một nhóm có hai người, vài bill ở các tháng khác nhau (chọn ngày ở quá khứ), một thanh toán.
+
+1. Ở trang nhóm bấm "Xem thống kê chi tiêu". Thấy tổng chi tiêu, biểu đồ cột theo tháng, mục "Nổi bật", bảng "Theo thành viên".
+2. Tổng chi tiêu bằng tổng các bill, **không** cộng tiền thanh toán. Thử ghi một thanh toán: tổng và biểu đồ không đổi, nhưng "Hiện đang nợ nhiều nhất" đổi.
+3. Đổi "Từ tháng", "Đến tháng", bấm "Xem": số liệu và địa chỉ (`?from=…&to=…`) đổi. "Hiện đang nợ nhiều nhất" không đổi theo khoảng tháng.
+4. Bấm "3 tháng gần nhất", "12 tháng gần nhất". Chọn khoảng không có bill: có dòng "Chưa có bill nào trong khoảng này".
+5. Sửa địa chỉ thành `?from=2027-13`: trang vẫn mở, báo khoảng không hợp lệ và xem 6 tháng gần nhất.
+6. Rê chuột (hoặc chạm) vào một cột: hiện số tiền đầy đủ. Thu hẹp cửa sổ còn 360px: biểu đồ không tràn, đủ nhãn tháng.
+7. Xóa một bill: quay lại trang thống kê, tổng giảm đúng số tiền bill đó.
+8. Trang chủ: mỗi nhóm có dòng "Bạn đã tiêu …" (tổng phần bạn phải chịu), mục "Khoản nợ nổi bật" có [Trả] hoặc [Nhắc], mục "Bill mới nhất" có "Phần bạn …". Rời khỏi một nhóm: nhóm và bill của nhóm đó biến khỏi trang chủ.
 
 ---
 

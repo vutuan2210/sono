@@ -198,7 +198,8 @@ Tầng trên chỉ gọi xuống tầng dưới, không bao giờ gọi ngược
   | `typecheck` | `next typegen` sinh kiểu cho route, rồi `tsc` kiểm kiểu toàn bộ dự án |
   | `db:up` | Bật Postgres bằng Docker |
   | `db:migrate` | Tạo hoặc áp migration lên DB |
-  | `db:reset` | Xóa DB, tạo lại từ migration và seed |
+  | `db:reset` | Dọn `storage/uploads`, xóa DB, tạo lại từ migration rồi chạy seed |
+  | `db:seed` | Chỉ chạy seed (thêm dữ liệu mẫu, không xóa gì) |
 
   **`dependencies`** là thư viện chạy cùng app:
 
@@ -351,6 +352,18 @@ Tầng trên chỉ gọi xuống tầng dưới, không bao giờ gọi ngược
 - **Bằng chứng:** ngày 2026-12-14 đã thử chèn tiền âm, tự trả cho chính mình, email viết hoa, hai trưởng nhóm. Postgres từ chối cả 4.
 - **Nếu bị hỏi** "app đã kiểm rồi, sao DB còn kiểm?": để **phòng thủ nhiều lớp**. Lỡ có một chỗ trong code quên kiểm (hoặc ai đó sửa thẳng trong DB) thì dữ liệu sai vẫn không lọt vào. DB là lớp cuối cùng.
 
+### `prisma/seed.ts` (M7)
+- **Vai trò:** dựng dữ liệu mẫu cho demo và kiểm tay: 5 người dùng (An, Bình, Chi, Dũng, Em; email `an@demo.vn`, `binh@demo.vn`, `chi@demo.vn`, `dung@demo.vn`, `em@demo.vn`; mật khẩu chung `Matkhau12345`), 3 nhóm, 15 bill và 7 thanh toán trải từ tháng 10 đến 12/2026, đúng bảng trong `database-design.md` §7.
+- **Nguồn gốc:** tự viết cho đề này. Chạy bằng `tsx` (devDependency mới) qua cấu hình `prisma.seed` trong `package.json`.
+- **Bên trong:** mỗi nhóm là một khai báo (thành viên, bill, thanh toán). Số tiền chia **không ghi cứng**: `sharesOf` gọi `splitEqual`, `splitExact`, `splitPercent` của `domain/`, nên làm tròn đúng quy tắc của app (100.000/3 ra 33.334, 33.333, 33.333 với người trả đứng đầu). Hash mật khẩu bằng `bcryptjs` cost 12 giống `password.ts` (không import trực tiếp vì file đó có `server-only`). Cuối mỗi nhóm seed tự kiểm: Σ phần = tổng bill (BR2), `computeNet` báo lỗi nếu Σ số dư khác 0 (BR3), người đã rời (An ở CLB Guitar) có số dư 0, Phòng 302 có ít nhất một người 0 ₫ (Dũng) để demo rời nhóm. Bill "Bill nhập nhầm" và khoản Chi trả An 50.000 được đánh dấu xóa mềm để kiểm "đã xóa thì không tính".
+- **Số dư sau seed (âm là đang nợ):** Phòng 302: An +66.667, Bình −23.334, Chi −43.333, Dũng 0. Đà Lạt: An 0, Bình +8.333, Chi +23.333, Em −31.666 (Chi trả dư nên chiều nợ đảo). CLB Guitar: An 0, Chi +115.003, Dũng −9.995, Em −105.008.
+- **Vì sao:** để người chấm có sẵn dữ liệu đủ các ca khó (làm tròn, người trả không tham gia, trả dư, người đã rời). Seed không xóa gì; chạy lần hai sẽ lỗi trùng email (muốn chạy lại thì `db:reset`).
+- **Nếu bị hỏi:** "Vì sao không ghi thẳng số 33.333?" Để seed chứng minh hàm chia tiền chạy đúng thay vì chép lại kết quả.
+
+### `scripts/clear-uploads.mjs`
+- **Vai trò:** xóa ảnh trong `UPLOAD_DIR` trước khi `db:reset`, vì sau reset không còn bill nào trỏ tới các file đó.
+- **Bên trong:** chỉ xóa bên trong thư mục, và từ chối nếu thư mục nằm ngoài dự án.
+
 ### `prisma/migrations/migration_lock.toml`
 - **Vai trò:** Prisma ghi loại DB (`postgresql`) để chặn việc lỡ áp migration lên loại DB khác. Tự sinh, không sửa.
 
@@ -404,7 +417,7 @@ Tầng trên chỉ gọi xuống tầng dưới, không bao giờ gọi ngược
 
 ### `src/app/page.tsx`
 - **Vai trò:** trang chủ sau đăng nhập: **danh sách các nhóm của bạn**, form tạo nhóm mới và ô nhập mã hoặc link mời để vào nhóm (M3.3). Trước đó (M0) file này là trang tạm để kiểm font, màu, lưới ô li.
-- **Bên trong:** `GroupsContent` (server component, bọc trong `<Suspense>` vì đọc cookie) gọi `requirePageUser("/")` rồi `listMyGroups`. Chưa có nhóm thì hiện lời hướng dẫn; có thì mỗi nhóm là một dòng link tới `/groups/<id>` kèm số người.
+- **Bên trong:** `GroupsContent` (server component, bọc trong `<Suspense>` vì đọc cookie) gọi `requirePageUser("/")` rồi `getMySummary` (từ M6, thay cho `listMyGroups`; `listMyGroups` nay chỉ còn phục vụ `GET /api/groups`). Chưa có nhóm thì hiện lời hướng dẫn; có thì mỗi nhóm là một dòng link tới `/groups/<id>` kèm số người, số bạn đã tiêu và số dư, rồi tới mục khoản nợ nổi bật và bill mới nhất (mục C7).
 - **Chưa có:** số dư của bạn trong từng nhóm (cần bill, thanh toán): M5.2, M6.2.
 
 ### `src/app/favicon.ico`
@@ -754,7 +767,7 @@ Chi tiết code, ví dụ tính tay nằm ở `business-logic.md` **mục 3E**. 
 | `app/groups/[groupId]/payments/new/page.tsx` | Trang ghi thanh toán, nhận `?to=&amount=` từ nút [Trả] | Giá trị từ URL không đáng tin nên chỉ nhận khi hợp lệ | "URL bị sửa thành `amount=-5`?" Bị bỏ qua, ô để trống |
 | `app/groups/[groupId]/payments/page.tsx` | Lịch sử thanh toán, 20 khoản mỗi trang | Nút Sửa, Xóa theo `canEdit`, `canDelete` | |
 | `app/payments/[paymentId]/edit/page.tsx` | Trang sửa thanh toán | Không có quyền sửa thì chuyển về lịch sử; `key={version}` | |
-| `app/page.tsx` *(sửa)* | Mỗi nhóm hiện thêm "Bạn được nợ / đang nợ X" | Từ `myNet` | |
+| `app/page.tsx` *(sửa)* | Mỗi nhóm hiện thêm "Bạn được nợ / đang nợ X" | Từ `myNet`; từ M6 lấy qua `getMySummary` | |
 
 ### Ngày hiển thị DD-MM-YYYY (sau M5)
 | File | Vai trò | Bên trong | Nếu bị hỏi |
@@ -770,6 +783,29 @@ Chi tiết code, ví dụ tính tay nằm ở `business-logic.md` **mục 3E**. 
 | `tests/server/membership.service.test.ts` | Rời nhóm còn nợ 409 (có số tiền), trưởng nhóm phải chuyển quyền, ở một mình được gợi ý xóa nhóm, vào lại (BR13), xóa thành viên, chuyển quyền, xóa nhóm (xóa mềm, 404, mã mời hết hạn, không ghi bill được) |
 
 **Kiểm bằng trình duyệt thật:** Playwright 3 người dùng ở 390px, 51 kiểm tra đạt (sổ nợ, hỏi xác nhận trả dư 3 trạng thái, [Trả] điền sẵn, [Nhắc] sao chép, trả dư, quyền sửa và xóa, xóa thanh toán và xóa bill làm số dư đổi, rời nhóm bị chặn rồi được, chuyển quyền, xóa nhóm); và thêm 5 trang (nhóm hai tab, lịch sử, ghi và sửa thanh toán) ở 768px và 1280px với nhóm có dữ liệu: không trang nào tràn ngang.
+
+---
+
+## C7. Thống kê và trang chủ (M6)
+
+Chi tiết code, ví dụ tính tay nằm ở `business-logic.md` **mục 3F**. Nguồn gốc: file tự viết cho đề này, trừ `components/ui/chart.tsx` do `npx shadcn add chart` sinh ra (giữ nguyên như bản sinh ra, không sửa).
+
+| File | Vai trò | Bên trong | Nếu bị hỏi |
+|---|---|---|---|
+| `src/domain/stats.ts` | Hàm thuần tính thống kê | `computeStats(bills, months)`: tổng, theo tháng (tháng trống = 0), đã trả và đã tiêu từng người, người trả nhiều nhất; `addMonths`, `monthsBetween`, `isMonth` làm bằng số nguyên | "Vì sao thanh toán không vào chi tiêu?" Hàm không nhận thanh toán. "Sao không dùng Date?" Tháng cắt từ chuỗi ngày, không lệch múi giờ |
+| `src/schemas/stats.ts` | Kiểm `?from=&to=` | zod `.strict()`, `YYYY-MM`, `from <= to`, tối đa 24 tháng, mặc định 6 tháng gần nhất | "Chặn 24 tháng để làm gì?" Tránh yêu cầu quét cả thập kỷ |
+| `src/server/services/stats.service.ts` | `getGroupStats`, `getMySummary` | Kiểm thành viên trước; bill lọc `deletedAt: null` và theo khoảng ngày; `topDebtor` từ `groupNet`; trang chủ chỉ tính nhóm còn ở | "`topDebtor` có theo tháng không?" Không, là nợ hiện tại |
+| `src/app/api/groups/[groupId]/stats/route.ts`, `src/app/api/me/summary/route.ts` | Hai endpoint GET | Gọi service, trả JSON | |
+| `src/components/ui/chart.tsx` | Khung biểu đồ shadcn | `ChartContainer`, `ChartTooltip` bọc Recharts | "Sao dùng Recharts?" Đã duyệt trong kiến trúc; hỗ trợ React 19 |
+| `src/components/stats/monthly-chart.tsx` | Cột chi tiêu theo tháng | Một màu, cột tối đa 24px, đầu bo 4px, tooltip hiện số đầy đủ | |
+| `src/components/stats/monthly-chart-lazy.tsx` | Nạp biểu đồ sau khi trang hiện | `next/dynamic`, `ssr: false`, giữ chiều cao khung | "Sao không SSR?" Recharts đo kích thước bằng trình duyệt |
+| `src/components/stats/stats-chart.tsx` | Biểu đồ kèm bảng `sr-only` | `<figure>`, `role="img"`, bảng dữ liệu render ở server | "Người khiếm thị đọc thế nào?" Bằng bảng ẩn |
+| `src/app/groups/[groupId]/stats/page.tsx` | Trang `/groups/:gid/stats` | Bộ lọc tháng bằng form GET (chạy cả khi chưa có JS), xem nhanh 3, 6, 12 tháng, tổng, nổi bật, bảng theo thành viên | |
+| `src/app/page.tsx` (sửa) | Trang chủ đầy đủ | Mỗi nhóm có "bạn đã tiêu" và số dư; khoản nợ nổi bật có [Trả] và [Nhắc]; 10 bill mới nhất | |
+| `src/lib/dates.ts` (sửa) | Thêm `formatMonth` | `2027-01` thành `01-2027` | |
+| `tests/domain/stats.test.ts`, `tests/schemas/stats.test.ts`, `tests/server/stats.service.test.ts` | Test | Ví dụ tính tay, ranh giới tháng (31-10 và 01-11, 30-11 và 01-12), bill đã xóa, người ngoài nhóm 404, người đã rời, `topDebtor` không đổi theo tháng | |
+
+**Kiểm bằng trình duyệt thật:** Playwright 30 kiểm tra đạt ở 360, 768, 1280px: biểu đồ vẽ đủ cột, không tràn ngang, bảng ẩn đủ 6 tháng, khoảng sai rơi về mặc định có thông báo, khoảng trống có lời nhắn, bộ lọc đổi URL.
 
 ---
 
@@ -833,7 +869,7 @@ Test của `domain/` (71 test, thêm ở M1; cả dự án có 193 test) đượ
 
 | Thư mục | Sẽ chứa | Task |
 |---|---|---|
-| `http/` | File `.http` để gọi thử từng API trong VS Code (nhớ thêm header `Origin`). Hiện có `groups.http` (M3: nhóm, mã mời), `payments.http` (M5: thanh toán, sổ nợ, rời nhóm) và `bills.http` (M4: tạo bill ba kiểu chia, sửa có version, xóa); phần đăng ký/đăng nhập (M2) và các module sau bổ sung đủ bộ ở M8.2 | M3, M4 có một phần, đủ bộ ở M8.2 |
+| `http/` | File `.http` để gọi thử từng API trong VS Code (nhớ thêm header `Origin`). Hiện có `groups.http` (M3: nhóm, mã mời), `payments.http` (M5: thanh toán, sổ nợ, rời nhóm) và `bills.http` (M4: tạo bill ba kiểu chia, sửa có version, xóa), `stats.http` (M6: thống kê, tóm tắt trang chủ); phần đăng ký/đăng nhập (M2) và các module sau bổ sung đủ bộ ở M8.2 | M3, M4 có một phần, đủ bộ ở M8.2 |
 | `public/` | File tĩnh (icon, ảnh) | M8 |
 | `storage/uploads/` | Ảnh do người dùng upload (không có trong git). Ảnh hóa đơn nằm ở `receipts/<uuid>.webp`; avatar (M6) sẽ thêm thư mục riêng | M4.4 |
 

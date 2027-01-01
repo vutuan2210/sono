@@ -66,6 +66,7 @@ Các luật BR1–BR13 ghi trong `docs/requirements.md` §6. Bảng này cho bi�
 | BR11 | Hai người cùng sửa: người sau nhận 409 | cột `version` + `bill.service` → `updateBill`, `bumpVersion` (3D.5) | `bill.service.test.ts` (version cũ 409; hai lần sửa đồng thời đúng một thắng) | Bill xong (M4.1); payment chưa (M5) |
 | BR12 | Khi sửa, BR5 chỉ áp dụng cho người mới thêm | `bill.service` → `updateBill` (3D.6) | `bill.service.test.ts` (BR8) | Xong (M4.1) |
 | BR13 | Người đã rời vào lại được kích hoạt lại | `group.service.ts` → `joinByInvite` (3C.5) | Thử bằng curl và SQL: dòng cũ được kích hoạt lại, vẫn một dòng | Xong (M3) |
+| BR14 | Thống kê chỉ tính bill, không tính thanh toán; Σ đã trả = Σ đã tiêu = tổng | `domain/stats.ts` → `computeStats` (3F.1); `stats.service` → `getGroupStats` (3F.2, 3F.3) | `stats.test.ts` (10 test, 2000 ca ngẫu nhiên); `stats.service.test.ts` (thanh toán không đổi số, ranh giới tháng, bill đã xóa) | Xong (M6) |
 | (bảo mật) | Ảnh hóa đơn: chỉ thành viên xem, người tạo hoặc trưởng nhóm sửa; chỉ nhận JPEG/PNG/WebP ≤ 5 MB, lưu ngoài `public/` | `receipt.service.ts`, `storage/image.ts`, `storage/files.ts`, `parseUpload` (3D.11) | `image.test.ts`, `receipt.service.test.ts`; script HTTP 27 kiểm tra; Playwright | Xong (M4.4) |
 | *(thiết kế)* | Mỗi nhóm đúng một trưởng nhóm | partial unique index `GroupMember_one_active_owner` (3C.3) | Thử gán thêm OWNER, DB từ chối | Xong (M3) |
 | *(thiết kế)* | Người ngoài nhóm nhận 404, không phải 403 | `access.ts` → `requireMember` (3C.1) | curl: 4 endpoint (GET, PATCH nhóm, đổi mã, danh sách thành viên) của người ngoài đều 404 | Xong (M3) |
@@ -1272,7 +1273,97 @@ Trưởng nhóm bấm "Rời nhóm" luôn bị 409 `OWNER_MUST_TRANSFER`: còn n
 (`membership.service.ts:85`). Xóa **mềm** bằng cột mới `Group.deletedAt` (migration `20270101103718_group_soft_delete`). `requireMember` coi nhóm đã xóa như không tồn tại (404 với tất cả), `lockGroup` lọc `deletedAt IS NULL`, `listMyGroups` và tra mã mời cũng lọc, nên mã mời ngừng dùng được và không ghi được bill vào nhóm đã xóa. Dữ liệu vẫn còn trong DB.
 
 ### 3E.8 Chưa làm trong M5 (cố ý)
-Hoạt ảnh "gạch nợ" (mục cắt giảm #1); chia sẻ lời nhắc bằng Web Share (chỉ sao chép vào bộ nhớ tạm); thống kê (M6).
+Hoạt ảnh "gạch nợ" (mục cắt giảm #1); chia sẻ lời nhắc bằng Web Share (chỉ sao chép vào bộ nhớ tạm). Thống kê đã làm ở M6 (mục 3F).
+
+---
+
+## 3F. Thống kê và trang chủ (M6)
+
+Luật: **FR-S1** (tổng chi tiêu chỉ tính bill, không tính thanh toán), **FR-S2** (theo tháng), **FR-S3** (người trả nhiều nhất, người đang nợ nhiều nhất), **FR-S4** (đã trả và đã tiêu của từng người, lọc theo tháng), **FR-S5** (trang chủ: bạn đã tiêu bao nhiêu mỗi nhóm), **FR-S6** (khoản nợ nổi bật, bill mới nhất). Code ở `domain/stats.ts` (hàm thuần), `stats.service.ts`, `schemas/stats.ts`. Các quyết định đã chốt với chủ đề tài: "đã tiêu" = tổng các phần **bạn phải chịu**; `topDebtor` luôn là nợ **hiện tại**, không đổi theo bộ lọc tháng.
+
+### 3F.1 `computeStats`: một vòng duyệt bill, rồi kiểm tra chéo
+Hàm nhận bill (không nhận thanh toán, nên thanh toán không thể lọt vào chi tiêu) và danh sách tháng cần xem. Tháng lấy bằng cắt chuỗi `occurredAt.slice(0, 7)`: cột DATE không có múi giờ nên không lệch ngày.
+
+```ts
+  let totalSpent = 0;
+  let billCount = 0;
+  for (const bill of bills) {
+    if (bill.deletedAt != null) continue;
+    const month = bill.occurredAt.slice(0, 7);
+    if (!inRange.has(month)) continue;
+    const sum = bill.shares.reduce((s, x) => s + x.amount, 0);
+    if (sum !== bill.totalAmount) {
+      throw new DomainError("SHARE_SUM_MISMATCH", `Tổng các phần (${fmt(sum)}) khác tổng bill (${fmt(bill.totalAmount)}).`);
+    }
+    const m = byMonth.get(month)!;
+    m.total += bill.totalAmount;
+    m.billCount += 1;
+    totalSpent += bill.totalAmount;
+    billCount += 1;
+    of(bill.payerId).paid += bill.totalAmount;
+    for (const s of bill.shares) of(s.userId).consumed += s.amount;
+  }
+```
+
+Sau vòng lặp, ba tổng phải trùng nhau, nếu không dữ liệu đã hỏng và hàm ném lỗi thay vì trả số sai:
+
+```ts
+  const paidSum = byMember.reduce((s, x) => s + x.paid, 0);
+  const consumedSum = byMember.reduce((s, x) => s + x.consumed, 0);
+  if (paidSum !== totalSpent || consumedSum !== totalSpent) {
+    throw new DomainError("BALANCE_MISMATCH", `Đã trả (${fmt(paidSum)}), đã tiêu (${fmt(consumedSum)}) và tổng (${fmt(totalSpent)}) phải bằng nhau.`);
+  }
+```
+
+**Ví dụ tính tay** (khoảng 11 đến 12 năm 2026, đúng như `stats.service.test.ts`): bill 1 (01-11, A trả 300.000, chia đều A, B, C: 100.000 mỗi người), bill 2 (30-11, B trả 100.000, A và B mỗi người 50.000), bill 3 (01-12, C trả 60.000, B và C mỗi người 30.000). Tổng = 300.000 + 100.000 + 60.000 = **460.000**. Tháng 11 = 400.000 (2 bill), tháng 12 = 60.000 (1 bill). A: đã trả 300.000, đã tiêu 100.000 + 50.000 = 150.000. B: trả 100.000, tiêu 100.000 + 50.000 + 30.000 = 180.000. C: trả 60.000, tiêu 100.000 + 30.000 = 130.000. Cộng cột đã trả = 460.000, cộng cột đã tiêu = 150.000 + 180.000 + 130.000 = 460.000: khớp. Bill ngày 31-10 (nằm ngoài khoảng), bill đã xóa mềm 999.000 và khoản B chuyển A 50.000 **không** có mặt trong các số trên.
+
+### 3F.2 Lọc theo tháng bằng cột DATE, không qua múi giờ
+Service lấy bill có ngày từ mùng 1 của tháng đầu đến **trước** mùng 1 của tháng sau tháng cuối, nên ngày 31 và mùng 1 không bao giờ bị tính nhầm sang tháng kề:
+
+```ts
+        occurredAt: { gte: ymdToDate(`${range.from}-01`), lt: ymdToDate(`${addMonths(range.to, 1)}-01`) },
+```
+
+Tháng trống vẫn có dòng 0 ₫ (biểu đồ liền mạch). Khoảng tối đa 24 tháng, mặc định 6 tháng gần nhất; `from`/`to` sai dạng, ngược thứ tự hoặc quá dài bị `statsQuery` (`.strict()`) từ chối 422, còn trang web thì rơi về khoảng mặc định và báo cho người dùng.
+
+### 3F.3 `topDebtor` là nợ hiện tại của cả nhóm
+Lấy từ `groupNet` (cùng nguồn với sổ nợ), người có số dư âm nhỏ nhất, bằng nhau thì `userId` nhỏ hơn; không ai âm thì `null`:
+
+```ts
+  const debtor = [...net].filter(([, v]) => v < 0).sort(([ia, a], [ib, b]) => a - b || compareId(ia, ib))[0];
+```
+
+Vì nợ là số cộng dồn nên "nợ trong tháng 11" không có nghĩa; giao diện ghi rõ "Tính đến hôm nay, không theo khoảng tháng". Người đã rời nhóm vẫn hiện ở bảng theo thành viên (kèm `isActive: false`) nếu có số trong khoảng; người đang ở nhóm luôn hiện, kể cả 0 ₫.
+
+### 3F.4 Trang chủ: `getMySummary`
+Chỉ tính các nhóm bạn **đang ở** và chưa bị xóa. `mySpent` là tổng các dòng `BillShare` của chính bạn trong bill chưa xóa:
+
+```ts
+  const spent = new Map<string, number>();
+  for (const s of myShares) spent.set(s.bill.groupId, (spent.get(s.bill.groupId) ?? 0) + s.amount);
+```
+
+`highlights` lấy từ `me.owes` và `me.owedBy` của từng nhóm, tức đúng danh sách "Để cả nhóm hết nợ" (tham lam, không phải nợ theo cặp), nên con số khớp trang nhóm và dùng được cho nút [Trả] và [Nhắc]. Lớn nhất trước, tối đa 5:
+
+```ts
+  const highlights = memberships
+    .flatMap((m, i) => [
+      ...balances[i].me.owes.map((o) => ({ kind: "owe" as const, groupId: m.group.id, groupName: m.group.name, userId: o.userId, name: o.name, amount: o.amount })),
+      ...balances[i].me.owedBy.map((o) => ({ kind: "owed" as const, groupId: m.group.id, groupName: m.group.name, userId: o.userId, name: o.name, amount: o.amount })),
+    ])
+    .sort((a, b) => b.amount - a.amount || compareId(a.userId, b.userId) || compareId(a.groupId, b.groupId))
+    .slice(0, HIGHLIGHT_LIMIT);
+```
+
+`latestBills` lấy 10 bill mới nhất chỉ từ các nhóm đó, kèm `myShare` (null nếu bạn không tham gia bill). Người đã rời nhóm không thấy bill phát sinh sau đó ở trang chủ (có test).
+
+**Đánh đổi:** mỗi nhóm trên trang chủ gọi `getBalances` một lần (tính sổ nợ từ bill và thanh toán). Với quy mô đồ án (vài nhóm, vài trăm bill) là vài chục ms; nếu nhóm lớn sẽ phải lưu đệm.
+
+### 3F.5 Biểu đồ
+`MonthlyChart` dùng shadcn chart (Recharts 3.8, hỗ trợ React 19), nạp bằng `next/dynamic` với `ssr: false` nên không làm nặng trang. Một chuỗi nên một màu (`--muc`), cột dày tối đa 24px, đầu cột bo 4px, lưới ngang mờ. Bảng dữ liệu `sr-only` được render ở server trong `StatsChart`, nên người dùng trình đọc màn hình (hoặc khi JavaScript chưa chạy) vẫn đọc đủ số. Bảng "Theo thành viên" là `<table>` thật có `<caption>`.
+
+### 3F.6 Chưa làm trong M6 (cố ý)
+Số liệu "khớp với seed" (tiêu chí M6.1) chưa kiểm được vì seed là M7; đã kiểm bằng ví dụ tính tay. Biểu đồ theo thành viên và top chỉ hiển thị dạng bảng, không có biểu đồ thứ hai (mục cắt giảm #3 nếu thiếu thời gian).
 
 ---
 

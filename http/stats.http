@@ -1,0 +1,20 @@
+### Thống kê và tóm tắt trang chủ (M6). Dùng với extension "REST Client" của VS Code.
+### Chạy `npm run dev` và đăng nhập (xem groups.http). Thay GID bằng id nhóm thật.
+
+@host = http://localhost:3000
+@gid = GID
+
+### 1. Thống kê 6 tháng gần nhất (mặc định)
+GET {{host}}/api/groups/{{gid}}/stats
+
+### 2. Thống kê một khoảng tháng (YYYY-MM, tối đa 24 tháng)
+GET {{host}}/api/groups/{{gid}}/stats?from=2026-11&to=2027-01
+
+### 3. Khoảng sai: 422 VALIDATION_ERROR
+GET {{host}}/api/groups/{{gid}}/stats?from=2027-13
+
+### 4. Người ngoài nhóm: 404 (đăng nhập bằng tài khoản không ở nhóm)
+GET {{host}}/api/groups/{{gid}}/stats
+
+### 5. Tóm tắt trang chủ: nhóm (myNet, mySpent), khoản nợ nổi bật, 10 bill mới nhất
+GET {{host}}/api/me/summary

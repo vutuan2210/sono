@@ -53,3 +53,9 @@ export function parseDmy(text: string): string | null {
   const ymd = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
   return isValidYmd(ymd) ? ymd : null;
 }
+
+/** `2027-01` → `01-2027` (MM-YYYY), cùng kiểu với DD-MM-YYYY của ngày. */
+export function formatMonth(value: string): string {
+  const [y, m] = value.split("-");
+  return `${m}-${y}`;
+}

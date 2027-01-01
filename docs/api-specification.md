@@ -55,7 +55,7 @@ Ký hiệu quyền:
 | PATCH `/me` | U | `{name, phone?}` → `{user}` (tên bắt buộc, vì form luôn gửi cả hai; **bỏ `phone` thì số điện thoại bị xóa**; email không đổi được) | 400 |
 | POST `/me/password` | U | `{currentPassword, newPassword}` → 204, xóa các session khác | 422 `WRONG_PASSWORD` |
 | POST `/me/avatar` | U | multipart `file` → `{avatarUrl}` | 413, 415 |
-| GET `/me/summary` | U | → `{groups:[{id,name,role,myNet,mySpent}], highlights:[…], latestBills:[≤10]}` (FR-S5, FR-S6) | |
+| GET `/me/summary` | U | → `{groups:[{id,name,role,memberCount,myNet,mySpent}], highlights:[{kind:"owe"\|"owed",groupId,groupName,userId,name,amount}], latestBills:[{id,title,occurredAt,totalAmount,group,payer,myShare}]}` (FR-S5, FR-S6). Chỉ nhóm bạn đang ở. `mySpent` = tổng các phần **bạn phải chịu** trong bill chưa xóa. `highlights` lấy từ `me.owes`/`me.owedBy` của từng nhóm (danh sách tham lam), lớn nhất trước, tối đa 5. `latestBills` tối đa 10, `myShare` null nếu bạn không tham gia | |
 
 ### 2.2 Nhóm và thành viên
 | Method, path | Quyền | Request → Response | Lỗi |
@@ -110,7 +110,7 @@ Ký hiệu quyền:
 | Method, path | Quyền | Response |
 |---|---|---|
 | GET `/groups/:gid/balances` | M | `{members:[{userId, name, isActive, paid, consumed, sent, received, net}], transfers:[{fromUserId, toUserId, amount}], me:{net, owes:[…], owedBy:[…]}}` |
-| GET `/groups/:gid/stats?from=YYYY-MM&to=YYYY-MM` | M | `{totalSpent, byMonth:[{month, total, billCount}], byMember:[{userId, paid, consumed}], topPayer, topDebtor}` |
+| GET `/groups/:gid/stats?from=YYYY-MM&to=YYYY-MM` | M | `{from, to, totalSpent, billCount, byMonth:[{month, total, billCount}], byMember:[{userId, name, isActive, paid, consumed}], topPayer:{userId,name,paid}\|null, topDebtor:{userId,name,amount}\|null}`. `from`, `to` dạng `YYYY-MM`, không có thì 6 tháng gần nhất, tối đa 24 tháng, sai thì 422. **Chỉ tính bill**. `topDebtor` là nợ hiện tại của cả nhóm, không theo `from`/`to` |
 
 `transfers` được tính bằng thuật toán tham lam trên số dư ròng (Q7 đã chốt). Phản hồi thêm `totalSpent`. `me.owes` và `me.owedBy` là phần riêng của người gọi, **lấy từ chính danh sách `transfers`** (không phải nợ theo cặp), nên luôn khớp mục "Để cả nhóm hết nợ"; tổng `owes` trừ tổng `owedBy` bằng `-net`. Dùng cho nút [Trả] và [Nhắc].
 

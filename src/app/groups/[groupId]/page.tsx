@@ -159,6 +159,11 @@ async function GroupContent({ params, searchParams }: Pick<PageProps<"/groups/[g
               Xem lịch sử thanh toán
             </Link>
           </p>
+          <p className="mt-2 text-body">
+            <Link href={`/groups/${group.id}/stats`} className="text-muc hover:underline">
+              Xem thống kê chi tiêu
+            </Link>
+          </p>
         </aside>
       </div>
     </>

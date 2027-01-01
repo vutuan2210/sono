@@ -12,7 +12,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:up": "docker compose up -d",
     "db:migrate": "prisma migrate dev",
-    "db:reset": "prisma migrate reset --force"
+    "db:reset": "node --env-file=.env scripts/clear-uploads.mjs && prisma migrate reset --force",
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -26,6 +27,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
+    "recharts": "^3.8.0",
     "server-only": "^0.0.1",
     "shadcn": "^4.24.1",
     "sharp": "^0.35.6",
@@ -43,10 +45,14 @@
     "eslint-config-next": "16.5.1",
     "prisma": "6.19.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.18",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
   "optionalDependencies": {
     "@rolldown/binding-win32-x64-msvc": "1.4.0"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }
