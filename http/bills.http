@@ -1,0 +1,111 @@
+### Bill (M4). Dùng với extension "REST Client" của VS Code.
+### Chạy `npm run dev` trước. Đăng nhập (xem groups.http) và có sẵn một nhóm đã mời thêm người.
+### Header Origin là BẮT BUỘC với POST/PUT/DELETE (chống CSRF).
+### Thay <groupId>, <billId>, <userIdA>, <userIdB> bằng id thật (lấy từ GET /api/groups/<groupId>/members).
+
+@host = http://localhost:3000
+@origin = http://localhost:3000
+
+### 1. Tạo bill chia đều. Người trả không cần tham gia. Phần dư đồng thuộc về người trả trước.
+POST {{host}}/api/groups/<groupId>/bills
+Origin: {{origin}}
+Content-Type: application/json
+
+{
+  "title": "Lẩu Thái",
+  "occurredAt": "2027-01-01",
+  "totalAmount": 100000,
+  "payerId": "<userIdB>",
+  "splitType": "EQUAL",
+  "participants": [{ "userId": "<userIdA>" }, { "userId": "<userIdB>" }]
+}
+
+### 2. Tạo bill chia theo số tiền (tổng các phần phải đúng bằng totalAmount, nếu lệch: 422 SHARE_SUM_MISMATCH)
+POST {{host}}/api/groups/<groupId>/bills
+Origin: {{origin}}
+Content-Type: application/json
+
+{
+  "title": "Tiền điện",
+  "description": "Tháng 12",
+  "occurredAt": "2027-01-01",
+  "totalAmount": 250000,
+  "payerId": "<userIdA>",
+  "splitType": "EXACT",
+  "participants": [
+    { "userId": "<userIdA>", "amount": 80000 },
+    { "userId": "<userIdB>", "amount": 170000 }
+  ]
+}
+
+### 3. Tạo bill chia theo phần trăm (tổng 100%, tối đa 2 chữ số thập phân)
+POST {{host}}/api/groups/<groupId>/bills
+Origin: {{origin}}
+Content-Type: application/json
+
+{
+  "title": "Tiệc",
+  "occurredAt": "2027-01-01",
+  "totalAmount": 100000,
+  "payerId": "<userIdA>",
+  "splitType": "PERCENT",
+  "participants": [
+    { "userId": "<userIdA>", "percent": 60 },
+    { "userId": "<userIdB>", "percent": 40 }
+  ]
+}
+
+### 4. Thử gửi khóa lạ: 400 VALIDATION_ERROR (createdById luôn lấy từ phiên đăng nhập)
+POST {{host}}/api/groups/<groupId>/bills
+Origin: {{origin}}
+Content-Type: application/json
+
+{
+  "title": "Thử", "occurredAt": "2027-01-01", "totalAmount": 1000, "payerId": "<userIdA>",
+  "splitType": "EQUAL", "participants": [{ "userId": "<userIdA>" }], "createdById": "<userIdB>"
+}
+
+### 5. Danh sách bill (phân trang, lọc theo ngày). Người ngoài nhóm nhận 404
+GET {{host}}/api/groups/<groupId>/bills?page=1&pageSize=20&from=2027-01-01&to=2027-01-31
+
+### 6. Chi tiết bill. Có shares, owesPayer (ai nợ người trả), canEdit, version
+GET {{host}}/api/bills/<billId>
+
+### 7. Sửa bill (thay toàn bộ). Gửi kèm version đang thấy ở mục 6.
+### Version cũ: 409 STALE_VERSION. Không phải người tạo hay trưởng nhóm: 403.
+PUT {{host}}/api/bills/<billId>
+Origin: {{origin}}
+Content-Type: application/json
+
+{
+  "version": 0,
+  "title": "Lẩu Thái (đã sửa)",
+  "occurredAt": "2027-01-01",
+  "totalAmount": 120000,
+  "payerId": "<userIdB>",
+  "splitType": "EQUAL",
+  "participants": [{ "userId": "<userIdA>" }, { "userId": "<userIdB>" }]
+}
+
+### 8. Xóa bill (xóa mềm). Xóa lần hai: 409 ALREADY_DELETED. Bill có người đã rời nhóm: 409 BILL_LOCKED_INACTIVE_MEMBER
+DELETE {{host}}/api/bills/<billId>
+Origin: {{origin}}
+
+### 9. Tải ảnh hóa đơn (multipart, trường `file`; JPEG, PNG, WebP, tối đa 5 MB). Người tạo bill hoặc trưởng nhóm
+POST {{host}}/api/bills/<billId>/receipt
+Origin: {{origin}}
+Content-Type: multipart/form-data; boundary=----bd
+
+------bd
+Content-Disposition: form-data; name="file"; filename="hoadon.jpg"
+Content-Type: image/jpeg
+
+< ./hoadon.jpg
+------bd--
+
+### 10. Xem ảnh (thành viên nhóm). Người ngoài: 404. Chưa có ảnh: 404
+GET {{host}}/api/bills/<billId>/receipt
+
+### 11. Xóa ảnh. Xóa khi chưa có ảnh vẫn trả 204
+DELETE {{host}}/api/bills/<billId>/receipt
+Origin: {{origin}}

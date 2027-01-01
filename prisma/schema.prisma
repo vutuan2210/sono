@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GroupRole {
+  OWNER
+  MEMBER
+}
+
+enum SplitType {
+  EQUAL
+  EXACT
+  PERCENT
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique // lowercase + trim ở service
+  phone           String?
+  passwordHash    String
+  name            String
+  avatarPath      String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  sessions        Session[]
+  memberships     GroupMember[]
+  groupsCreated   Group[]       @relation("GroupCreator")
+  billsPaid       Bill[]        @relation("BillPayer")
+  billsCreated    Bill[]        @relation("BillCreator")
+  shares          BillShare[]
+  paymentsOut     Payment[]     @relation("PaymentFrom")
+  paymentsIn      Payment[]     @relation("PaymentTo")
+  paymentsCreated Payment[]     @relation("PaymentCreator")
+}
+
+model Session {
+  id         String   @id // sha256(token) hex; token thô chỉ nằm trong cookie
+  userId     String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  userAgent  String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Group {
+  id                  String        @id @default(cuid())
+  name                String
+  inviteCode          String        @unique
+  inviteCodeUpdatedAt DateTime      @default(now())
+  createdById         String
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  deletedAt           DateTime?
+  createdBy           User          @relation("GroupCreator", fields: [createdById], references: [id])
+  members             GroupMember[]
+  bills               Bill[]
+  payments            Payment[]
+}
+
+model GroupMember {
+  groupId  String
+  userId   String
+  role     GroupRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+  group    Group     @relation(fields: [groupId], references: [id])
+  user     User      @relation(fields: [userId], references: [id])
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+model Bill {
+  id          String      @id @default(cuid())
+  groupId     String
+  title       String
+  description String?
+  totalAmount Int
+  payerId     String
+  splitType   SplitType
+  occurredAt  DateTime    @db.Date
+  receiptPath String?
+  createdById String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  deletedAt   DateTime?
+  version     Int         @default(0)
+  group       Group       @relation(fields: [groupId], references: [id])
+  payer       User        @relation("BillPayer", fields: [payerId], references: [id])
+  createdBy   User        @relation("BillCreator", fields: [createdById], references: [id])
+  shares      BillShare[]
+
+  @@index([groupId, occurredAt(sort: Desc), createdAt(sort: Desc)])
+  @@index([payerId])
+}
+
+model BillShare {
+  billId    String
+  userId    String
+  amount    Int
+  percentBp Int?
+  bill      Bill   @relation(fields: [billId], references: [id], onDelete: Cascade)
+  user      User   @relation(fields: [userId], references: [id])
+
+  @@id([billId, userId])
+  @@index([userId])
+}
+
+model Payment {
+  id          String    @id @default(cuid())
+  groupId     String
+  fromUserId  String
+  toUserId    String
+  amount      Int
+  note        String?
+  paidAt      DateTime  @default(now())
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  version     Int       @default(0)
+  group       Group     @relation(fields: [groupId], references: [id])
+  from        User      @relation("PaymentFrom", fields: [fromUserId], references: [id])
+  to          User      @relation("PaymentTo", fields: [toUserId], references: [id])
+  createdBy   User      @relation("PaymentCreator", fields: [createdById], references: [id])
+
+  @@index([groupId, paidAt(sort: Desc)])
+  @@index([fromUserId])
+  @@index([toUserId])
+}

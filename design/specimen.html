@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ nợ — mẫu hướng hình ảnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --giay: #FCFCFE; --chi: #2B2D36; --chi-nhat: #646876;
+    --muc: #2340A8; --do: #B8261C; --oli: #D6D0F0; --oli-dam: #A99EDB;
+    --r-control: 6px;
+    --f-body: "Be Vietnam Pro", system-ui, sans-serif;
+    --f-display: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--giay); color: var(--chi); font: 400 16px/24px var(--f-body); }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  button { font: 500 16px/24px var(--f-body); border-radius: var(--r-control); padding: 8px 16px; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--muc); outline-offset: 2px; }
+  .btn-primary { background: var(--muc); color: #fff; border: 1px solid var(--muc); }
+  .btn-ghost { background: transparent; color: var(--muc); border: 1px solid var(--oli-dam); }
+
+  .shell { display: grid; grid-template-columns: 1fr; min-height: 100vh; align-content: start; }
+  .groups, .bills { display: none; }
+
+  header.group { padding: 24px 24px 32px; }
+  header.group h1 { font: 700 31px/40px var(--f-display); letter-spacing: -0.01em; }
+  header.group p { color: var(--chi-nhat); font-size: 13px; line-height: 16px; margin-top: 4px; }
+  .verdict { margin-top: 32px; }
+  .verdict .who { font-size: 20px; line-height: 24px; }
+  .verdict .amount { font: 700 48px/56px var(--f-display); color: var(--muc); letter-spacing: -0.02em; }
+  .verdict .mine { list-style: none; padding: 0; margin-top: 16px; border-top: 1px solid var(--oli); }
+  .verdict .mine .row { min-height: 48px; }
+  .btn-ghost.sm { padding: 4px 12px; }
+  .amount .cur { font-size: .5em; font-weight: 500; vertical-align: .55em; margin-left: 4px; }
+
+  /* Sổ nợ: chỗ duy nhất dùng chất liệu vở ô li */
+  .ledger {
+    --cell: 8px;
+    background-color: var(--giay);
+    background-image:
+      linear-gradient(var(--oli) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(214 208 240 / .45) 1px, transparent 1px);
+    background-size: 100% 32px, 32px 32px;
+    border-top: 1px solid var(--oli-dam);
+    padding: 0 24px 96px 56px;
+    position: relative;
+  }
+  .ledger::before { content: ""; position: absolute; left: 40px; top: 0; bottom: 0; width: 2px; background: var(--do); opacity: .55; }
+  .ledger h2 { font: 600 16px/32px var(--f-body); padding-top: 32px; color: var(--chi); }
+  .ledger ol, .ledger ul { list-style: none; padding: 0; }
+  .row { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 32px; gap: 8px; }
+  .row .amt { font: 600 16px/32px var(--f-body); }
+  .transfer .names { display: flex; align-items: center; gap: 8px; }
+  .transfer svg { flex: none; color: var(--chi-nhat); }
+  .owe { color: var(--do); }
+  .owed { color: var(--muc); }
+  .state { color: var(--chi-nhat); font-size: 13px; margin-left: 8px; }
+  .me { font-weight: 600; }
+
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 16px 24px; background: var(--giay); border-top: 1px solid var(--oli); }
+  .actions { display: grid; grid-template-columns: 1fr auto; }
+  .actions button { white-space: nowrap; }
+
+  @media (min-width: 1024px) {
+    .shell { grid-template-columns: 224px 1fr 384px; }
+    .groups, .bills { display: block; }
+    .groups { border-right: 1px solid var(--oli); padding: 24px 16px; }
+    .groups h2 { font: 600 13px/16px var(--f-body); color: var(--chi-nhat); padding: 8px; }
+    .groups a { display: block; padding: 8px; border-radius: var(--r-control); color: var(--chi); text-decoration: none; }
+    .groups a[aria-current] { background: rgb(35 64 168 / .08); color: var(--muc); font-weight: 600; }
+    .main { border-right: 1px solid var(--oli); }
+    .bills { padding: 0 24px; }
+    .bills h2 { font: 600 16px/32px var(--f-body); margin-bottom: 8px; }
+    .bill { display: grid; grid-template-columns: 64px 1fr auto; padding: 16px 0; border-top: 1px solid var(--oli); gap: 16px; }
+    .bill time { color: var(--chi-nhat); font-size: 13px; }
+    .bill .t { font: 500 20px/24px var(--f-body); }
+    .bill .s { color: var(--chi-nhat); font-size: 13px; line-height: 16px; margin-top: 4px; }
+    .bill .amt { font: 600 16px/24px var(--f-body); }
+    .side { position: sticky; top: 0; height: 100vh; overflow: auto; }
+    .side .verdict-wrap { padding: 24px; }
+    .actions { position: static; border: 0; padding: 0 24px 24px; }
+    .ledger { padding-bottom: 32px; }
+    header.group .verdict { display: none; }
+  }
+  @media (max-width: 1023px) { .side .verdict-wrap { display: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="groups" aria-label="Nhóm của bạn">
+    <h2>Nhóm của bạn</h2>
+    <a href="#" aria-current="page">Phòng 304 KTX khu B</a>
+    <a href="#">Lớp K67 Kinh tế</a>
+    <a href="#">CLB Guitar</a>
+    <a href="#">Đi Đà Lạt tháng 1</a>
+  </nav>
+
+  <main class="main">
+    <header class="group">
+      <h1>Phòng 304 KTX khu B</h1>
+      <p>4 người, 12 bill</p>
+      <div class="verdict">
+        <p class="who">Bạn được nợ</p>
+        <p class="amount num">62.000<span class="cur"> ₫</span></p>
+        <ul class="mine"><li class="row"><span>Tuấn trả bạn <span class="num owed">62.000 ₫</span></span><button class="btn-ghost sm">Nhắc</button></li></ul>
+      </div>
+    </header>
+
+    <section class="bills" aria-label="Bill gần đây">
+      <h2>Bill gần đây</h2>
+      <article class="bill"><time>7/12</time><div><p class="t">Lẩu Thái</p><p class="s">Bạn trả, chia đều 4 người</p></div><p class="amt num">480.000 ₫</p></article>
+      <article class="bill"><time>5/12</time><div><p class="t">Tiền điện tháng 11</p><p class="s">Hường trả, chia đều 4 người</p></div><p class="amt num">612.000 ₫</p></article>
+      <article class="bill"><time>3/12</time><div><p class="t">Trà sữa Phúc Long</p><p class="s">Tuấn trả, chia theo món, 3 người</p></div><p class="amt num">135.000 ₫</p></article>
+      <article class="bill"><time>1/12</time><div><p class="t">Nước giặt, chổi, túi rác</p><p class="s">Nguyễn Thị Hường trả, chia đều 4 người</p></div><p class="amt num">96.000 ₫</p></article>
+    </section>
+
+    <div class="mobile-ledger"></div>
+  </main>
+
+  <aside class="side" aria-label="Sổ nợ">
+    <div class="verdict-wrap">
+      <div class="verdict" style="margin-top:0">
+        <p class="who">Bạn được nợ</p>
+        <p class="amount num">62.000<span class="cur"> ₫</span></p>
+        <ul class="mine"><li class="row"><span>Tuấn trả bạn <span class="num owed">62.000 ₫</span></span><button class="btn-ghost sm">Nhắc</button></li></ul>
+      </div>
+    </div>
+    <section class="ledger">
+      <h2>Để cả nhóm hết nợ</h2>
+      <ol>
+        <li class="row transfer"><span class="names">Lan <svg width="16" height="16" viewBox="0 0 16 16" aria-label="trả cho"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Hường</span><span class="amt num">223.000 ₫</span></li>
+        <li class="row transfer"><span class="names">Tuấn <svg width="16" height="16" viewBox="0 0 16 16" aria-label="trả cho"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Hường</span><span class="amt num">76.000 ₫</span></li>
+        <li class="row transfer"><span class="names">Tuấn <svg width="16" height="16" viewBox="0 0 16 16" aria-label="trả cho"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> <span class="me">bạn</span></span><span class="amt num owed">62.000 ₫</span></li>
+      </ol>
+      <h2>Số dư từng người</h2>
+      <ul>
+        <li class="row"><span>Hường<span class="state">được nợ</span></span><span class="amt num owed">299.000 ₫</span></li>
+        <li class="row"><span class="me">Bạn<span class="state">được nợ</span></span><span class="amt num owed">62.000 ₫</span></li>
+        <li class="row"><span>Tuấn<span class="state">đang nợ</span></span><span class="amt num owe">138.000 ₫</span></li>
+        <li class="row"><span>Lan<span class="state">đang nợ</span></span><span class="amt num owe">223.000 ₫</span></li>
+      </ul>
+    </section>
+    <div class="actions">
+      <button class="btn-ghost">Ghi nhận thanh toán</button>
+      <button class="btn-primary">Thêm bill</button>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

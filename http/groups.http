@@ -1,0 +1,54 @@
+### Nhóm và mã mời (M3). Dùng với extension "REST Client" của VS Code.
+### Chạy `npm run dev` trước. Header Origin là BẮT BUỘC với POST/PATCH/DELETE (chống CSRF).
+### Cách dùng: chạy mục "Đăng ký" (hoặc đăng nhập), REST Client tự giữ cookie `sid` cho các request sau.
+
+@host = http://localhost:3000
+@origin = http://localhost:3000
+
+### 1. Đăng ký người dùng A (đổi email nếu đã dùng)
+POST {{host}}/api/auth/register
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "email": "a@example.com", "password": "matkhau123", "name": "An" }
+
+### 2. Tạo nhóm (A thành trưởng nhóm). Lấy `id` và `inviteCode` từ phản hồi
+POST {{host}}/api/groups
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "name": "Phòng 304 KTX" }
+
+### 3. Danh sách nhóm của tôi
+GET {{host}}/api/groups
+
+### 4. Chi tiết nhóm (thay <groupId>). Người ngoài nhóm nhận 404
+GET {{host}}/api/groups/<groupId>
+
+### 5. Danh sách thành viên (thêm ?includeLeft=true để xem cả người đã rời)
+GET {{host}}/api/groups/<groupId>/members
+
+### 6. Đổi tên nhóm (chỉ trưởng nhóm; thành viên thường nhận 403)
+PATCH {{host}}/api/groups/<groupId>
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "name": "Phòng 305" }
+
+### 7. Đổi mã mời (chỉ trưởng nhóm; mã cũ hết hiệu lực ngay)
+POST {{host}}/api/groups/<groupId>/invite-code
+Origin: {{origin}}
+
+### 8. Body có trường lạ: bị từ chối 400 (zod .strict())
+POST {{host}}/api/groups
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "name": "X", "role": "OWNER" }
+
+### 9. Xem trước lời mời (người khác, đã đăng nhập). Chỉ đọc, không vào nhóm. Sai mã: 404, sai quá 10 lần/15 phút: 429
+GET {{host}}/api/invites/<inviteCode>
+
+### 10. Vào nhóm. Gọi lại nhiều lần vẫn 200 và chỉ có một dòng thành viên
+POST {{host}}/api/invites/<inviteCode>/join
+Origin: {{origin}}

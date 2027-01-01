@@ -1,0 +1,84 @@
+# Lộ trình phát triển
+
+Phiên bản 0.1, ngày 2026-12-14, trạng thái **đã duyệt**.
+- **Người làm:** 1 người (cùng Claude). Mỗi tuần khoảng 5–6 ngày làm việc.
+- **Hạn:** khoảng 2027-01-04.
+- **Cách làm:** theo **lát dọc**. Mỗi module làm xong luôn cả domain, service, API, UI và test, rồi mới sang module tiếp theo.
+- **Quy tắc chung:** việc trang trí (animation, nền ô li chi tiết) làm sau cùng. Các tính năng mở rộng (requirements §7) **chỉ được đem ra bàn khi đã xong M0–M9**.
+
+## Định nghĩa "xong" (áp dụng cho mọi task)
+- `tsc` không lỗi, lint sạch, mọi test Vitest đều pass.
+- Nếu task có màn hình:
+  - đã mở thật trên trình duyệt ở 3 khổ 390, 768 và 1280px, có chụp ảnh;
+  - đã thử tương tác bằng Playwright (skill `webapp-testing`);
+  - đã review theo `web-design-guidelines` và chạy `21st check`.
+- Nếu task có API: đã chạy thử bằng file `.http`, gồm cả trường hợp người ngoài nhóm phải nhận 404.
+- Tài liệu liên quan trong `docs/` đã được cập nhật nếu có gì thay đổi.
+
+## Tiến độ
+- 2026-12-14: kiến trúc và roadmap được duyệt. **M0 xong** (M0.1–M0.5): Next 16.5 + shadcn (Base UI), Postgres ở Docker (cổng 5433), migration `init` có CHECK đã thử chặn dữ liệu sai, token và font tiếng Việt, `http.ts` với 11 test. Đã kiểm trên trình duyệt ở 390/768/1280px, ở chế độ sáng và dark của hệ điều hành, focus bằng bàn phím, skip link, `21st check` và web-design-guidelines.
+- 2026-12-17: **M1 xong** (M1.1, M1.2): `src/domain/` gồm `split`, `balance`, `settle`, `money`, `errors`, `types` và 71 test mới (tổng 82 test), gồm đúng các ví dụ số trong đề và 2000 ca ngẫu nhiên có seed cho mỗi tính chất. Đã thử làm hỏng code để chắc test bắt được lỗi.
+- 2026-12-31: **M2 xong** (M2.1 đến M2.3): đăng ký, đăng nhập, đăng xuất, đổi mật khẩu, sửa hồ sơ; session lưu băm trong DB; giới hạn đăng nhập sai (theo email, lần sai thứ 5 trả 429); `proxy.ts`; trang `/login`, `/register`, `/profile`. Thêm 39 test (tổng 121). Đã kiểm bằng curl (đúng các tiêu chí nghiệm thu) và bằng Chromium thật ở 390px và 1280px (44 kiểm tra đạt). Tìm và sửa một lỗi qua test trình duyệt: id trùng trong DOM do Next giữ trang cũ ở trạng thái ẩn.
+- 2027-01-01: **M3 xong** (M3.1 đến M3.3): `access.ts` (`requireMember`, `requireOwner`, `lockGroup`), `group.service`, 8 endpoint nhóm và mã mời, trang danh sách nhóm, trang nhóm, trang `/join/[code]`, và ô nhập mã hoặc link mời ở trang chủ (bổ sung cùng ngày, trước đó chỉ vào được bằng cách dán link lên thanh địa chỉ); 132 test, Playwright 69 kiểm tra đạt. **Cố ý hoãn:** rời nhóm, xóa thành viên, chuyển quyền (M5.4, cần kiểm số dư) và các trường `myNet`/`net`/`totalSpent` (M5.2). Mã mời bị giới hạn đoán theo người dùng (10 lần trượt mỗi 15 phút), áp cho cả GET và POST.
+- 2027-01-01: **M4.1 đến M4.3 đã code, test và kiểm bằng trình duyệt máy tính (chờ chủ đề tài duyệt các thay đổi bên dưới)**: `bill.service` (tạo, xem, sửa có `version`, xóa mềm, danh sách), 5 endpoint bill, khóa tiền khi có người đã rời (BR8), form bill có xem trước dùng chung code chia tiền của server, danh sách và chi tiết bill; 173 test (15 test service chạy trên DB thật, gồm hai lần sửa đồng thời), Playwright 90 kiểm tra đạt ở 390/768/1280px. **Chưa đạt tiêu chí nghiệm thu:** (a) M4.2 "đã test trên điện thoại thật": chỉ chủ đề tài làm được, mới thử bằng Playwright khổ 390px; (b) M4.3 "số dư được tính lại" sau khi xóa bill: chờ `ledger.service` ở M5.2, hiện chỉ kiểm được bill biến khỏi danh sách. **Chưa làm:** chia theo món (mục cắt giảm #2). **Đổi so với kế hoạch:** thay `ResponsiveSheet` bằng trang riêng (`/groups/:gid/bills/new`, `/bills/:bid/edit`), để có URL, đỡ xử lý focus trap và bàn phím ảo; form dùng state thường thay vì react-hook-form vì danh sách người tham gia đổi theo kiểu chia.
+- 2027-01-01: **M4.4 xong** (ảnh hóa đơn): `POST/GET/DELETE /api/bills/:bid/receipt`, kiểm magic bytes, sharp nén WebP 1600px và xóa EXIF, giới hạn 5 MB đọc theo từng mảnh (`parseUpload`), giới hạn 24 triệu điểm ảnh, lưu ngoài `public/` với tên UUID; ô chọn ảnh ở form tạo bill (theo wireframe 5.4) và mục ảnh ở trang chi tiết (xem, thêm, đổi, xóa). 193 test (thêm `image.test.ts` 8, `receipt.service.test.ts` 9, `receipt-file.test.ts` 3), script HTTP 27 kiểm tra, Playwright 54/54 cho trang chi tiết và 12/12 cho form tạo. Không tự thu nhỏ ảnh > 5 MB ở trình duyệt: báo lỗi và yêu cầu chọn ảnh khác.
+- 2027-01-01: **M5 xong** (thanh toán, sổ nợ, rời nhóm, xóa nhóm): `balance.service` (`groupNet` dùng chung), `payment.service` (Q8, cảnh báo trả dư Q6, khóa tiền BR8 với mã mới `PAYMENT_LOCKED_INACTIVE_MEMBER`, `version`), `membership.service` (rời, xóa thành viên, chuyển quyền, xóa nhóm), cột mới `Group.deletedAt` (migration `group_soft_delete`); 8 endpoint mới và `DELETE /groups/:gid`; giao diện: trang nhóm có hai tab **Sổ nợ / Bill** trên điện thoại và hai cột từ 1024px, `BalanceHeadline` (3 trạng thái), `LedgerList` (nền ô li, lề đỏ), nút [Trả] (điền sẵn form) và [Nhắc] (sao chép câu nhắc, Q10), form và lịch sử thanh toán, quản lý thành viên. 214 test (thêm 21, có test đua rời nhóm với thanh toán), script HTTP 27/27, Playwright 51/51 ở 390px cộng kiểm 5 trang ở 768 và 1280 (không tràn ngang). **Chưa làm đủ bước review giao diện:** `21st check` đã chạy trên nội dung thật của `payment-form`, `membership-controls`, `balance-headline`, `remind-button` (0 phát hiện) và `ledger-list` (0 phát hiện, trước lần sửa nhãn tên dài); **chưa chạy** trên `payment-form` bản có bước xác nhận trả dư (bản trước đó đã đạt), `delete-payment-button`, `ledger-list` bản cuối, `remind-button` bản cuối (đổi dấu nháy), trang nhóm, 3 trang thanh toán và `app/page.tsx`. web-design-guidelines mới review tay. Đóng tiêu chí M4.3 "xóa bill thì số dư đổi". **Cố ý bỏ:** hoạt ảnh gạch nợ (mục cắt giảm #1). **Đổi so với kế hoạch (chờ chủ đề tài duyệt):** (a) form thanh toán là trang riêng (`/groups/:gid/payments/new`), không dùng sheet; (b) màn rộng chỉ có 2 cột (bill và sổ nợ), **chưa có cột "Nhóm của bạn"** như `specimen-desktop.png` (đổi nhóm bằng trang chủ); (c) hai nút "Ghi nhận thanh toán" và "Thêm bill" nằm ngay dưới sổ nợ, **chưa ghim cố định ở đáy màn hình** như specimen trên điện thoại. Thêm Q11 (xóa nhóm) và Q12 theo yêu cầu chủ đề tài; **Q6 sửa**: trả dư phải xác nhận trước khi lưu (mã mới `OVERPAYMENT_NOT_CONFIRMED`, cờ `confirmOverpayment`). Sau M5 còn đồng bộ ngày **DD-MM-YYYY** toàn app (`formatYmd`, `parseDmy`, `DateField` thay `<input type="date">`; 4 test mới).
+
+## Các module và task
+| ID | Task | Phụ thuộc | Tiêu chí nghiệm thu |
+|---|---|---|---|
+| **M0 Nền tảng** ||||
+| M0.1 | Tạo project Next.js + TS + Tailwind + shadcn, ghim phiên bản các gói | — | `npm run dev` chạy được, cấu trúc thư mục đúng `architecture.md` §8 |
+| M0.2 | Docker Compose cho Postgres 16, `.env.example` | — | Postgres chỉ bind 127.0.0.1, mật khẩu đọc từ `.env` |
+| M0.3 | Prisma 6, đưa schema vào, migration đầu tiên kèm SQL CHECK và partial index | M0.1, M0.2 | `prisma validate` OK. Thử chèn số tiền âm thì bị DB từ chối |
+| M0.4 | Đưa token thiết kế vào `globals.css`, font tiếng Việt, `AppShell` | M0.1 | Ảnh chụp khớp `design/specimen.html`, dấu tiếng Việt hiển thị đúng |
+| M0.5 | `server/http.ts` (bọc handler, `AppError`, `assertSameOrigin`), Vitest, security headers | M0.1 | Test handler: Origin sai trả 403, lỗi trả đúng định dạng JSON |
+| **M1 Domain (thuần)** ||||
+| M1.1 | `split.ts`: chia đều, theo số tiền, theo %, theo món | M0.5 | Test: Σ = T với mọi đầu vào, 100.000/3 ra 33.334/33.333/33.333, đúng 3 ví dụ trong đề |
+| M1.2 | `balance.ts` và `settle.ts` (tham lam, theo cặp, theo bill) | M1.1 | Test: Σ net = 0, áp dụng hết các gợi ý thì mọi người về 0, kết quả cố định giữa các lần chạy |
+| **M2 Xác thực** ||||
+| M2.1 | Đăng ký, đăng nhập, đăng xuất, session trong DB, bcryptjs, giới hạn số lần thử | M0.3, M0.5 | Đăng xuất xong thì cookie cũ trả 401. Sai mật khẩu 5 lần thì trả 429 |
+| M2.2 | Trang login/register và middleware chuyển hướng | M2.1, M0.4 | `?next=//evil.com` bị bỏ qua. Form báo lỗi ngay tại ô nhập |
+| M2.3 | Trang hồ sơ, đổi mật khẩu | M2.1 | Đổi mật khẩu thì các session khác bị xóa |
+| **M3 Nhóm** ||||
+| M3.1 | `access.ts`, `group.service`, API nhóm và thành viên | M2.1 | Người ngoài nhóm nhận 404 ở mọi endpoint. Mỗi nhóm chỉ có một trưởng nhóm |
+| M3.2 | Mã mời, `/join/[code]`, vào lại nhóm sau khi rời | M3.1 | GET không làm thay đổi dữ liệu. Có rate limit. Người đã rời vào lại thì dòng cũ được kích hoạt lại |
+| M3.3 | Trang chủ (danh sách nhóm), tạo nhóm, trang thành viên | M3.1, M0.4 | Tạo nhóm, mời người thứ hai, người đó vào nhóm thành công |
+| **M4 Bill** ||||
+| M4.1 | `bill.service` và API (tạo, sửa, xóa, transaction, version, khóa khi có người đã rời) | M1.1, M3.1 | Test service: tổng chia lệch trả 422, sửa bản cũ trả 409, không phải người tạo hay trưởng nhóm trả 403 |
+| M4.2 | `VndInput`, `SplitModePicker`, `BillForm` có xem trước phần chia, `ResponsiveSheet` | M4.1 | Thử bằng Playwright đủ 3 kiểu chia, phần xem trước khớp server tới từng đồng. Đã test trên điện thoại thật |
+| M4.3 | Tab Bill (danh sách), chi tiết bill, sửa và xóa | M4.1 | Bill đã xóa biến mất khỏi danh sách, số dư được tính lại |
+| M4.4 | Upload ảnh hóa đơn (kiểm magic bytes, sharp, `storage/`, route `GET /api/bills/:bid/receipt` có kiểm quyền) | M4.1 | File SVG hoặc lớn hơn 5 MB bị từ chối. Người ngoài nhóm không mở được ảnh |
+| **M5 Thanh toán và sổ nợ** ||||
+| M5.1 | `payment.service` và API, cảnh báo trả dư | M1.2, M3.1 | Người thứ ba (không phải người trả, người nhận hay trưởng nhóm) bị trả 403. Người nhận xóa được. Ghi thanh toán xong số dư cập nhật ngay |
+| M5.2 | `ledger.service`, `BalanceHeadline`, `LedgerList`, tab Sổ nợ | M1.2, M4.1 | Khớp ảnh specimen. Hiển thị đúng 3 trạng thái số dư. Nút [Trả] mở form đã điền sẵn |
+| M5.3 | Trang lịch sử thanh toán, sửa và xóa thanh toán | M5.1 | Người không có quyền không thấy nút sửa, gọi API trực tiếp cũng bị trả 403 |
+| M5.4 | Rời nhóm, xóa thành viên, chuyển quyền (kiểm số dư = 0, khóa nhóm) | M5.1, M3.1 | Số dư khác 0 thì trả 409. Chuyển quyền xong vẫn chỉ có một trưởng nhóm |
+| **M6 Thống kê** ||||
+| M6.1 | `stats.service` và API, `GET /me/summary` | M4.1, M5.1 | Số liệu khớp với seed. Thanh toán không bị cộng vào chi tiêu |
+| M6.2 | Trang thống kê (biểu đồ tháng, theo thành viên, top), trang chủ đầy đủ | M6.1 | Có bảng ẩn cho trình đọc màn hình. Hiển thị tốt ở khổ 360px |
+| **M7 Dữ liệu mẫu** ||||
+| M7.1 | `prisma/seed.ts` theo kịch bản trong `database-design.md` §7 | M1, M5 | Seed tự kiểm BR2 và BR3. Lệnh `npm run db:reset` dựng lại toàn bộ dữ liệu |
+| **M8 Hoàn thiện** ||||
+| M8.1 | Màn trống, màn lỗi, toast, chuyển động gạch nợ (tôn trọng reduced-motion) | M5.2 | Review UI và tương tác bằng bàn phím đạt |
+| M8.2 | Rà bảo mật theo checklist (`architecture.md` §7), file `.http` cho mọi endpoint | Tất cả | Đi hết checklist |
+| **M9 Báo cáo và demo** ||||
+| M9.1 | Báo cáo phân tích–thiết kế: use case, ERD, kiến trúc, API, giải thuật, ảnh chụp màn hình | Tất cả | Gom từ `docs/` |
+| M9.2 | Kịch bản demo, README hướng dẫn chạy từ máy trắng | M7.1 | Một người khác làm theo README chạy được |
+
+## Lịch dự kiến
+| Tuần | Ngày | Mục tiêu |
+|---|---|---|
+| 1 | 14–20/12 | M0, M1, M2, M3. Hết tuần: đăng nhập, tạo nhóm, mời người vào được. Domain có test đầy đủ |
+| 2 | 21–27/12 | M4, M5. Hết tuần: luồng chính chạy trọn từ đầu đến cuối: tạo bill → xem sổ nợ → ghi thanh toán |
+| 3 | 28/12–03/01 | M6, M7, M8, M9. Hết tuần: có dữ liệu mẫu, thống kê, báo cáo, demo |
+| Dự phòng | 04/01 | Sửa lỗi phát sinh. **Lúc này nhắc chủ đề tài về các tính năng mở rộng** nếu còn thời gian |
+
+**Đường găng:** M0.3 → M1 → M4.1 → M5.1/M5.2 → M7 → M9. Nếu trễ quá 2 ngày, cắt theo thứ tự:
+1. chuyển động gạch nợ
+2. chia theo món (vẫn giữ chia theo số tiền nhập tay)
+3. avatar
+4. biểu đồ (thay bằng bảng số liệu)
+
+## Rủi ro
+Xem `architecture.md` §10. Điểm cần theo dõi nhất là API thay đổi theo phiên bản Next 16 và Prisma, phải kiểm ngay trong M0.

@@ -1,0 +1,51 @@
+### Thanh toán, sổ nợ, rời nhóm (M5). Dùng với extension "REST Client" của VS Code.
+### Chạy `npm run dev` và đăng nhập (xem groups.http). Thay GID, PID, UID bằng id thật từ phản hồi.
+
+@host = http://localhost:3000
+@origin = http://localhost:3000
+@gid = GID
+@pid = PID
+@uid = UID
+
+### 1. Sổ nợ của nhóm: số dư từng người, gợi ý "để cả nhóm hết nợ", phần riêng của bạn
+GET {{host}}/api/groups/{{gid}}/balances
+
+### 2. Ghi thanh toán (người trả, người nhận hoặc trưởng nhóm). Trả dư mà thiếu `"confirmOverpayment": true` thì 409 OVERPAYMENT_NOT_CONFIRMED và không ghi gì
+POST {{host}}/api/groups/{{gid}}/payments
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "fromUserId": "UID_NGUOI_TRA", "toUserId": "UID_NGUOI_NHAN", "amount": 50000, "note": "Chuyển khoản" }
+
+### 3. Lịch sử thanh toán (phân trang, lọc theo người)
+GET {{host}}/api/groups/{{gid}}/payments?page=1&pageSize=20
+
+### 4. Sửa thanh toán (phải gửi đúng `version`, sai thì 409 STALE_VERSION)
+PUT {{host}}/api/payments/{{pid}}
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "fromUserId": "UID_NGUOI_TRA", "toUserId": "UID_NGUOI_NHAN", "amount": 60000, "version": 1 }
+
+### 5. Xóa thanh toán (người tạo, trưởng nhóm hoặc người nhận). 204
+DELETE {{host}}/api/payments/{{pid}}
+Origin: {{origin}}
+
+### 6. Rời nhóm: 409 BALANCE_NOT_ZERO nếu còn nợ; trưởng nhóm luôn 409 OWNER_MUST_TRANSFER
+POST {{host}}/api/groups/{{gid}}/leave
+Origin: {{origin}}
+
+### 7. Trưởng nhóm xóa thành viên (số dư phải bằng 0)
+DELETE {{host}}/api/groups/{{gid}}/members/{{uid}}
+Origin: {{origin}}
+
+### 8. Chuyển quyền trưởng nhóm
+POST {{host}}/api/groups/{{gid}}/transfer-ownership
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "userId": "{{uid}}" }
+
+### 9. Xóa nhóm (xóa mềm, chỉ trưởng nhóm, chỉ khi mọi số dư bằng 0)
+DELETE {{host}}/api/groups/{{gid}}
+Origin: {{origin}}
