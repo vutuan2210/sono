@@ -477,9 +477,9 @@ Tầng trên chỉ gọi xuống tầng dưới, không bao giờ gọi ngược
   - `isNextControlError` (dòng 32): nhận ra lỗi điều khiển luồng của Next (redirect, dừng prerender) để ném lại, không đổi thành 500 (M2).
   - `errorResponse` (dòng 40): đổi lỗi thành JSON `{ error: { code, message, fields? } }`. Lỗi **không lường trước** chỉ ghi log ở server, người dùng chỉ nhận "Có lỗi xảy ra phía máy chủ", **không lộ** nội dung lỗi (có thể chứa SQL hay đường dẫn file).
   - `validationError` (dòng 58): đổi lỗi zod thành `fields`, ví dụ `{ "name": "Bắt buộc" }`, để giao diện hiện lỗi ngay dưới ô nhập.
-  - `parseJson` (dòng 68): đọc body và kiểm bằng schema zod. Body không phải JSON hoặc sai schema thì trả 400. Schema dùng `.strict()`, **có trường lạ cũng bị từ chối**, nên client không lén gửi được `createdById` hay `role`.
-  - `parseUpload` (dòng 85): đọc body multipart **từng mảnh** và dừng ngay khi vượt giới hạn (5 MB + 64 KB), kể cả khi client không khai `Content-Length`; rồi lấy ra một file ở trường `file`. Thêm ở M4.4, xem `business-logic.md` 3D.11.
-  - `handler` (dòng 128): bọc route = kiểm Origin → chạy → bắt mọi lỗi. **Kiểm quyền cố ý không đặt ở đây** mà ở service, vì quyền phụ thuộc vào dữ liệu cụ thể (ví dụ ai là người tạo bill).
+  - `parseJson` (dòng 72): trước hết bắt buộc `Content-Type: application/json` (thiếu hoặc sai thì 415 `UNSUPPORTED_TYPE`, M8.2), rồi đọc body và kiểm bằng schema zod. Body không phải JSON hoặc sai schema thì trả 400. Schema dùng `.strict()`, **có trường lạ cũng bị từ chối**, nên client không lén gửi được `createdById` hay `role`.
+  - `parseUpload` (dòng 93): đọc body multipart **từng mảnh** và dừng ngay khi vượt giới hạn (5 MB + 64 KB), kể cả khi client không khai `Content-Length`; rồi lấy ra một file ở trường `file`. Thêm ở M4.4, xem `business-logic.md` 3D.11.
+  - `handler` (dòng 136): bọc route = kiểm Origin → chạy → bắt mọi lỗi. **Kiểm quyền cố ý không đặt ở đây** mà ở service, vì quyền phụ thuộc vào dữ liệu cụ thể (ví dụ ai là người tạo bill).
 - **Nếu bị hỏi** "CSRF là gì?": bạn đang đăng nhập app, rồi mở một trang độc. Trang đó tự gửi form POST tới app; trình duyệt **tự đính kèm cookie** của bạn, nên app tưởng chính bạn gửi. App chặn bằng hai lớp:
   - cookie phiên đặt `SameSite=Lax` (trình duyệt không gửi cookie trong POST từ trang khác)
   - kiểm header `Origin`, header mà trang độc không giả được
@@ -809,6 +809,17 @@ Chi tiết code, ví dụ tính tay nằm ở `business-logic.md` **mục 3F**. 
 
 ---
 
+## C8. Trang lỗi và file `.http` cho tài khoản (M8)
+
+| File | Vai trò | Nguồn gốc | Bên trong | Vì sao | Câu có thể bị hỏi |
+|---|---|---|---|---|---|
+| `src/app/not-found.tsx` | Trang 404 chung (URL không khớp route nào, hoặc trang gọi `notFound()`) | Tự viết, theo `node_modules/next/dist/docs/app/api-reference/file-conventions/not-found.md`; kiểu dáng lấy của `(auth)/layout.tsx` | Component server thuần: tiêu đề, một câu giải thích, nút "Về trang chủ" | **Không đọc cookie hay phiên**, nên người xem không phải thành viên và người xem nhóm không tồn tại nhận đúng một trang giống hệt nhau (không lộ nhóm có tồn tại). Lời nhắn nhắc cả "không có quyền" | "Vì sao HTTP status của trang nhóm người ngoài là 200?" Xem `business-logic.md` 3C.6b: Next đã bắt đầu stream trước khi `notFound()` chạy. API cùng trường hợp trả 404 thật |
+| `src/app/error.tsx` | Hàng rào lỗi runtime cho mọi trang | Tự viết, theo `.../file-conventions/error.md` | Client component. Next 16.5 truyền `{ error, retry }` (bản cũ là `reset`). Nút "Thử lại" gọi `retry()`; chỉ hiện `error.digest` | **Không hiện `error.message`**: lỗi có thể chứa chi tiết nội bộ. Đã thử ném lỗi có chữ `SECRET-INTERNAL-DETAIL` và kiểm chữ đó không lên màn hình | "Mã lỗi để làm gì?" Đối chiếu với dòng log của server |
+| `src/app/global-error.tsx` | Lưới an toàn cuối: lỗi ở chính layout gốc | Tự viết, theo mục "Global Error" trong `error.md` | Tự có `<html>` và `<body>` (bắt buộc, vì nó thay layout gốc), import `globals.css`, dùng `<a>` thường thay `next/link` | Khi layout gốc hỏng thì bộ định tuyến có thể cũng hỏng. **Chưa từng được kích hoạt trong test** (khó ép layout gốc lỗi); chỉ đã qua typecheck, lint, build và `21st check` | "Khác `error.tsx` chỗ nào?" `error.tsx` nằm DƯỚI layout gốc nên không bắt được lỗi của nó |
+| `http/auth.http` | Gọi thử API tài khoản trong VS Code | Tự viết, cùng khuôn với `groups.http` | 9 mục: đăng ký, đăng nhập, `GET /auth/me`, `PATCH /me`, đổi mật khẩu, đăng xuất, và 3 ca lỗi (thiếu Origin, sai Content-Type, trường lạ). Đã chạy thử từng mục bằng curl, đúng mã trạng thái | Hoàn tất yêu cầu "file `.http` cho mọi endpoint" của M8.2 | "Vì sao mọi request có body đều phải kèm Content-Type?" Từ M8.2 `parseJson` trả 415 nếu thiếu |
+
+---
+
 ## D. `tests/`
 
 Test của `domain/` (71 test, thêm ở M1; cả dự án có 193 test) được mô tả ở **mục C2**, ngay dưới các file domain tương ứng. **Lưu ý:** từ M4, `npm test` cần Postgres đang chạy (`npm run db:up`) vì `tests/server/bill.service.test.ts` ghi vào DB thật. Test của xác thực (rate-limit, mật khẩu, schema, safe-next) nằm ở **mục C3**. Ở đây chỉ còn test của `http.ts`.
@@ -869,7 +880,7 @@ Test của `domain/` (71 test, thêm ở M1; cả dự án có 193 test) đượ
 
 | Thư mục | Sẽ chứa | Task |
 |---|---|---|
-| `http/` | File `.http` để gọi thử từng API trong VS Code (nhớ thêm header `Origin`). Hiện có `groups.http` (M3: nhóm, mã mời), `payments.http` (M5: thanh toán, sổ nợ, rời nhóm) và `bills.http` (M4: tạo bill ba kiểu chia, sửa có version, xóa), `stats.http` (M6: thống kê, tóm tắt trang chủ); phần đăng ký/đăng nhập (M2) và các module sau bổ sung đủ bộ ở M8.2 | M3, M4 có một phần, đủ bộ ở M8.2 |
+| `http/` | File `.http` để gọi thử từng API trong VS Code (nhớ thêm header `Origin`). Hiện có `groups.http` (M3: nhóm, mã mời), `payments.http` (M5: thanh toán, sổ nợ, rời nhóm) và `bills.http` (M4: tạo bill ba kiểu chia, sửa có version, xóa), `stats.http` (M6: thống kê, tóm tắt trang chủ); `auth.http` (M2, M8.2: đăng ký, đăng nhập, đăng xuất, hồ sơ, đổi mật khẩu, kèm ca lỗi Origin, Content-Type, trường lạ). Từ M8.2 mọi endpoint đều có ví dụ | M3 đến M8 |
 | `public/` | File tĩnh (icon, ảnh) | M8 |
 | `storage/uploads/` | Ảnh do người dùng upload (không có trong git). Ảnh hóa đơn nằm ở `receipts/<uuid>.webp`; avatar (M6) sẽ thêm thư mục riêng | M4.4 |
 

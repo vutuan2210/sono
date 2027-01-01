@@ -23,7 +23,7 @@ Phiên bản 0.1, ngày 2026-12-14, trạng thái **đã duyệt**. Tổng hợp
 | 403 `FORBIDDEN`, `BAD_ORIGIN` | Là thành viên nhưng không đủ quyền; hoặc Origin không khớp |
 | 404 `NOT_FOUND` | Không tồn tại, **hoặc người gọi không phải thành viên** nhóm |
 | 409 | Xung đột trạng thái: `EMAIL_TAKEN`, `BALANCE_NOT_ZERO`, `OWNER_MUST_TRANSFER`, `BILL_LOCKED_INACTIVE_MEMBER`, `PAYMENT_LOCKED_INACTIVE_MEMBER`, `OVERPAYMENT_NOT_CONFIRMED`, `ALREADY_DELETED`, `STALE_VERSION` |
-| 413 / 415 | `FILE_TOO_LARGE` (lớn hơn 5 MB) / `UNSUPPORTED_TYPE` |
+| 413 / 415 | `FILE_TOO_LARGE` (lớn hơn 5 MB) / `UNSUPPORTED_TYPE` (ảnh sai định dạng, hoặc request có body JSON mà thiếu `Content-Type: application/json`) |
 | 422 | Sai nghiệp vụ: `SHARE_SUM_MISMATCH`, `PERCENT_SUM_NOT_100`, `TOTAL_LESS_THAN_PARTICIPANTS`, `INVALID_AMOUNT`, `NO_PARTICIPANTS`, `DUPLICATE_PARTICIPANT`, `ZERO_SHARE`, `NOT_ACTIVE_MEMBER`, `SELF_PAYMENT`, `WRONG_PASSWORD`, `CANNOT_REMOVE_OWNER` |
 | 429 `RATE_LIMITED` | Đăng nhập, đổi mật khẩu hoặc đoán mã mời sai quá nhiều lần (mã mời: 10 lần trượt mỗi 15 phút cho mỗi người dùng, áp cho cả GET và POST; mã đúng không bị tính) |
 
@@ -54,7 +54,7 @@ Ký hiệu quyền:
 | GET `/auth/me` | U | → `{user}` | 401 |
 | PATCH `/me` | U | `{name, phone?}` → `{user}` (tên bắt buộc, vì form luôn gửi cả hai; **bỏ `phone` thì số điện thoại bị xóa**; email không đổi được) | 400 |
 | POST `/me/password` | U | `{currentPassword, newPassword}` → 204, xóa các session khác | 422 `WRONG_PASSWORD` |
-| POST `/me/avatar` | U | multipart `file` → `{avatarUrl}` | 413, 415 |
+| POST `/me/avatar` | U | **CHƯA XÂY (avatar đã cắt khỏi phạm vi, chờ duyệt).** multipart `file` → `{avatarUrl}` | 413, 415 |
 | GET `/me/summary` | U | → `{groups:[{id,name,role,memberCount,myNet,mySpent}], highlights:[{kind:"owe"\|"owed",groupId,groupName,userId,name,amount}], latestBills:[{id,title,occurredAt,totalAmount,group,payer,myShare}]}` (FR-S5, FR-S6). Chỉ nhóm bạn đang ở. `mySpent` = tổng các phần **bạn phải chịu** trong bill chưa xóa. `highlights` lấy từ `me.owes`/`me.owedBy` của từng nhóm (danh sách tham lam), lớn nhất trước, tối đa 5. `latestBills` tối đa 10, `myShare` null nếu bạn không tham gia | |
 
 ### 2.2 Nhóm và thành viên
@@ -84,7 +84,7 @@ Ký hiệu quyền:
 | POST `/bills/:bid/receipt` | C/O | multipart, trường `file` (JPEG, PNG, WebP, ≤ 5 MB) → `{receiptUrl}`. Thay ảnh cũ nếu có; **không** tăng `version` của bill | 400, 403, 404, 413, 415 |
 | DELETE `/bills/:bid/receipt` | C/O | → 204. Không có ảnh thì vẫn 204 | 403, 404 |
 | GET `/bills/:bid/receipt` | M (lấy `groupId` từ bản ghi bill) | → ảnh webp, `Cache-Control: private, no-cache`, `ETag`, `nosniff`, CSP `default-src 'none'`. Gửi `If-None-Match` khớp thì 304. Chưa có ảnh: 404 | 404 |
-| GET `/users/:uid/avatar` | Chính người đó, hoặc người đang chung ít nhất một nhóm với họ | → ảnh webp | 404 |
+| GET `/users/:uid/avatar` | **CHƯA XÂY (avatar đã cắt).** Chính người đó, hoặc người đang chung ít nhất một nhóm với họ | → ảnh webp | 404 |
 
 - **BillInput:** `{title, description?, occurredAt, totalAmount, payerId, splitType, participants:[{userId, amount?, percent?}]}`
   - Với PERCENT, `percent` gửi lên dưới dạng số có tối đa 2 chữ số thập phân. Server đổi sang basis point.

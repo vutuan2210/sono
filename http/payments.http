@@ -20,6 +20,9 @@ Content-Type: application/json
 ### 3. Lịch sử thanh toán (phân trang, lọc theo người)
 GET {{host}}/api/groups/{{gid}}/payments?page=1&pageSize=20
 
+### 3b. Xem một khoản thanh toán (có `version` để dùng cho mục 4, và `canEdit`/`canDelete`). Người ngoài nhóm nhận 404
+GET {{host}}/api/payments/{{pid}}
+
 ### 4. Sửa thanh toán (phải gửi đúng `version`, sai thì 409 STALE_VERSION)
 PUT {{host}}/api/payments/{{pid}}
 Origin: {{origin}}

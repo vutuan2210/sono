@@ -1435,10 +1435,22 @@ Lỗi **lường trước** (`AppError`) trả đúng mã và thông báo. Lỗi
 #### Kiểm dữ liệu vào: `parseJson`
 ```ts
 // src/server/http.ts
+  const type = (req.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
+  if (type !== "application/json") {
+    throw new AppError("UNSUPPORTED_TYPE", "Body phải gửi kèm Content-Type: application/json.");
+  }
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    throw new AppError("VALIDATION_ERROR", "Body phải là JSON hợp lệ.");
+  }
   const result = schema.safeParse(body);
   if (!result.success) throw validationError(result.error);
   return result.data;
 ```
+**Content-Type (M8.2):** `architecture.md` §7 yêu cầu body phải là JSON. Nếu không kiểm, trình duyệt có thể gửi chéo trang một form `text/plain` mà server vẫn `req.json()` được. Lớp chính chống CSRF vẫn là `assertSameOrigin`, đây là lớp thứ hai. Kiểm trong `parseJson` chứ không trong `handler()` vì các route không có body (rời nhóm, vào nhóm, tạo lại mã mời) không gửi header này. Ví dụ tính tay: `Content-Type: Application/JSON; charset=utf-8` → cắt trước `;`, bỏ khoảng trắng, hạ chữ thường → `application/json` → qua. `text/plain` hoặc thiếu header → 415, chưa đọc body. Test: `tests/server/http.test.ts` (4 ca mới).
+
 Schema zod dùng `.strict()`: dữ liệu có **trường lạ cũng bị từ chối**. Nhờ đó client không lén gửi thêm `createdById` hay `role: "OWNER"`. Dữ liệu trả về đã có kiểu chắc chắn, các tầng dưới khỏi phải kiểm lại.
 
 ### 4.2 `errors.ts`: lỗi có mã ổn định

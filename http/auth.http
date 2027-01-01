@@ -1,0 +1,63 @@
+### Tài khoản và phiên đăng nhập (M2, M8). Dùng với extension "REST Client" của VS Code.
+### Chạy `npm run dev` trước. Header Origin là BẮT BUỘC với POST/PATCH/PUT/DELETE (chống CSRF),
+### và request có body phải kèm `Content-Type: application/json` (thiếu thì 415 UNSUPPORTED_TYPE).
+### REST Client tự giữ cookie phiên `sid` giữa các request trong cùng file.
+### Tài khoản mẫu (sau `npm run db:seed`): an@demo.vn, binh@demo.vn, chi@demo.vn, dung@demo.vn, em@demo.vn. Mật khẩu chung: Matkhau12345
+
+@host = http://localhost:3000
+@origin = http://localhost:3000
+
+### 1. Đăng ký (đổi email nếu đã dùng; mật khẩu tối thiểu 8 ký tự; phone không bắt buộc). Thành công là đã đăng nhập luôn
+POST {{host}}/api/auth/register
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "email": "moi@example.com", "password": "matkhau123", "name": "Người mới", "phone": "0901234567" }
+
+### 2. Đăng nhập. Sai mật khẩu nhiều lần thì 429 RATE_LIMITED (kèm header Retry-After)
+POST {{host}}/api/auth/login
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "email": "an@demo.vn", "password": "Matkhau12345" }
+
+### 3. Tôi là ai (chưa đăng nhập thì 401 UNAUTHENTICATED)
+GET {{host}}/api/auth/me
+
+### 4. Đổi tên hiển thị và số điện thoại (gửi phone rỗng để xóa)
+PATCH {{host}}/api/me
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "name": "An Nguyễn", "phone": "" }
+
+### 5. Đổi mật khẩu. Thành công trả 204 và đăng xuất mọi thiết bị khác (giữ phiên hiện tại). Sai mật khẩu cũ thì 422 WRONG_PASSWORD
+POST {{host}}/api/me/password
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "currentPassword": "Matkhau12345", "newPassword": "Matkhau12345" }
+
+### 6. Đăng xuất (204, xóa cookie)
+POST {{host}}/api/auth/logout
+Origin: {{origin}}
+
+### 7. Thử lỗi: thiếu Origin thì 403 BAD_ORIGIN
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "an@demo.vn", "password": "Matkhau12345" }
+
+### 8. Thử lỗi: sai Content-Type thì 415 UNSUPPORTED_TYPE
+POST {{host}}/api/auth/login
+Origin: {{origin}}
+Content-Type: text/plain
+
+{ "email": "an@demo.vn", "password": "Matkhau12345" }
+
+### 9. Thử lỗi: trường lạ bị từ chối (zod .strict()) → 400 VALIDATION_ERROR
+POST {{host}}/api/auth/register
+Origin: {{origin}}
+Content-Type: application/json
+
+{ "email": "x@example.com", "password": "matkhau123", "name": "X", "role": "OWNER" }

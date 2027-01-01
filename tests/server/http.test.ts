@@ -77,7 +77,23 @@ describe("handler + assertSameOrigin", () => {
 describe("parseJson", () => {
   const schema = z.object({ name: z.string().min(1) }).strict();
   const h = handler(async (r: Request) => Response.json(await parseJson(r, schema)));
-  const post = (body: string) => req("POST", { host: "localhost:3000", origin: "http://localhost:3000" }, body);
+  const headers = { host: "localhost:3000", origin: "http://localhost:3000" };
+  const post = (body: string) => req("POST", { ...headers, "content-type": "application/json" }, body);
+
+  it.each([
+    ["thiếu Content-Type", {}],
+    ["text/plain", { "content-type": "text/plain" }],
+    ["form-urlencoded", { "content-type": "application/x-www-form-urlencoded" }],
+  ])("trả 415 khi %s", async (_name, extra) => {
+    const r = await h(req("POST", { ...headers, ...extra }, JSON.stringify({ name: "A" })), {});
+    expect(r.status).toBe(415);
+    expect((await r.json()).error.code).toBe("UNSUPPORTED_TYPE");
+  });
+
+  it("chấp nhận application/json kèm charset, hoa thường tùy ý", async () => {
+    const r = await h(req("POST", { ...headers, "content-type": "Application/JSON; charset=utf-8" }, JSON.stringify({ name: "A" })), {});
+    expect(r.status).toBe(200);
+  });
 
   it("trả 400 khi JSON hỏng", async () => {
     expect((await h(post("{"), {})).status).toBe(400);

@@ -25,7 +25,7 @@
 - **Xóa mềm** (`deletedAt`, `leftAt`). Mọi truy vấn đều lọc `deletedAt: null`.
 - **Chia phần dư:** người trả được ưu tiên trước, sau đó theo `userId` tăng dần. Luôn assert Σ phần chia = tổng bill và Σ số dư = 0.
 - **Validate** bằng zod `.strict()`, schema dùng chung ở `src/schemas/`. `createdById` chỉ lấy từ session.
-- **Ảnh** để ngoài `public/`, kiểm tra magic bytes, re-encode bằng sharp, và chỉ phục vụ qua `/api/bills/:bid/receipt` và `/api/users/:uid/avatar`, có kiểm quyền.
+- **Ảnh** để ngoài `public/`, kiểm tra magic bytes, re-encode bằng sharp, và chỉ phục vụ qua `/api/bills/:bid/receipt` (có kiểm quyền). Avatar (`/api/users/:uid/avatar`) đã cắt khỏi phạm vi, chưa xây; nếu làm lại thì cũng phải phục vụ qua endpoint có kiểm quyền.
 - **Ghim Prisma 6.** Đọc tài liệu đúng phiên bản Next.js đã cài, vì Next 16 có thay đổi về `proxy.ts` và `params` dạng async.
 
 ## Lệnh (chạy ở thư mục gốc `de3/`)

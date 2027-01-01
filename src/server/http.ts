@@ -64,8 +64,16 @@ export function validationError(err: ZodError): AppError {
   return new AppError("VALIDATION_ERROR", "Dữ liệu gửi lên không hợp lệ.", fields);
 }
 
-/** Đọc body JSON và validate bằng schema zod. Body hỏng → 400. */
+/**
+ * Đọc body JSON và validate bằng schema zod. Body hỏng → 400.
+ * Bắt buộc `Content-Type: application/json` (architecture.md §7): không đúng thì 415 `UNSUPPORTED_TYPE`.
+ * Kiểm ở đây chứ không ở `handler()` vì các route không có body (rời nhóm, tham gia nhóm...) không gửi header này.
+ */
 export async function parseJson<T>(req: Request, schema: ZodType<T>): Promise<T> {
+  const type = (req.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
+  if (type !== "application/json") {
+    throw new AppError("UNSUPPORTED_TYPE", "Body phải gửi kèm Content-Type: application/json.");
+  }
   let body: unknown;
   try {
     body = await req.json();
