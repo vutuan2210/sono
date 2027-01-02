@@ -25,16 +25,21 @@ function shortMonth(label: string, index: number): string {
 
 const DEPTH = 8;
 
-/** Cột hình hộp: mặt trước đúng bằng giá trị trên trục; mặt trên và mặt bên chỉ tạo khối, lùi về sau nên không làm cột trông cao hơn. */
+/**
+ * Cột hình hộp. Đỉnh của cả khối (mép trên của mặt trên) nằm đúng ở `y`, tức đúng giá trị trên trục;
+ * mặt trước thấp hơn một đoạn `d` để chừa chỗ cho mặt trên, nên khối không bao giờ cao hơn giá trị.
+ * Mặt bên lấn sang phải thêm `d` (theo chiều ngang, không ảnh hưởng độ cao). Cột thấp hơn DEPTH thì `d` co lại.
+ */
 function BlockBar({ x = 0, y = 0, width = 0, height = 0 }: { x?: number; y?: number; width?: number; height?: number }) {
   if (height <= 0) return null;
+  const d = Math.min(DEPTH, height / 2);
   const r = x + width;
   const b = y + height;
   return (
     <g>
-      <path d={`M${r},${y}l${DEPTH},${-DEPTH}V${b - DEPTH}L${r},${b}Z`} fill="var(--muc-dam)" />
-      <path d={`M${x},${y}l${DEPTH},${-DEPTH}H${r + DEPTH}L${r},${y}Z`} fill="var(--muc-nhat)" />
-      <rect x={x} y={y} width={width} height={height} fill="var(--muc)" />
+      <path d={`M${r},${y + d}l${d},${-d}V${b - d}L${r},${b}Z`} fill="var(--muc-dam)" />
+      <path d={`M${x},${y + d}l${d},${-d}H${r + d}L${r},${y + d}Z`} fill="var(--muc-nhat)" />
+      <rect x={x} y={y + d} width={width} height={height - d} fill="var(--muc)" />
     </g>
   );
 }

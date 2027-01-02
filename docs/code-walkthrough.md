@@ -854,7 +854,7 @@ Tất cả file trong mục này là *tự viết*.
 - **Vì sao:** ô ngày mở bàn phím số, nhiều điện thoại không có dấu `-` trên bàn phím đó. Có test trong `tests/lib/dates.test.ts`.
 
 ### `BlockBar` trong `src/components/stats/monthly-chart.tsx`
-- **Vai trò:** vẽ cột biểu đồ hình hộp. Mặt trước cao đúng bằng giá trị; mặt trên và mặt bên chỉ tạo khối. Lưu ý: đường viền ngoài của cột cao hơn giá trị `DEPTH` (8px) vì mặt trên nằm phía trên mép mặt trước.
+- **Vai trò:** vẽ cột biểu đồ hình hộp. Đỉnh của cả khối (mép trên của mặt trên) nằm đúng ở giá trị trên trục. Mặt trước thấp hơn một đoạn `d = min(DEPTH, height/2)` để chừa chỗ cho mặt trên, mặt bên lấn sang phải thêm `d` theo chiều ngang. Trước 2027-01-02 mặt trước cao đúng bằng giá trị nên đường viền ngoài cao hơn giá trị 8px; đã sửa. Ví dụ: cột 100px, `d = 8` → mặt trên chiếm 8px đầu, mặt trước 92px, tổng vẫn 100px. Cột 10px → `d = 5` (không để mặt trước âm).
 
 ### Các mối ghép trong `globals.css` và `button.tsx` (sau rà soát 2027-01-02)
 - **`.sheet` và `sheet-bleed`:** `.sheet` đặt hai biến `--sheet-px`, `--sheet-py`; `sheet-bleed` dùng chính hai biến đó để tràn sát mép tờ giấy (danh sách sổ nợ). Trước đây hai chỗ cùng ghi số 16/32 bằng tay, sửa một chỗ là lệch.
