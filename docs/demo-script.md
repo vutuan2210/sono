@@ -1,6 +1,6 @@
 # Kịch bản demo (7 phút)
 
-Dùng dữ liệu mẫu của `npm run db:seed`. Mọi con số dưới đây đã được tính tay và so với API trên dữ liệu mẫu (riêng phần số sau khi thêm bill ở bước 3 và 4 là tính tay, chưa chạy lại trên DB mới). Mật khẩu chung của tài khoản mẫu: `Matkhau12345`.
+Dùng dữ liệu mẫu của `npm run db:seed`. Mọi con số dưới đây đã được chạy thật qua giao diện và so với API trên dữ liệu mẫu vừa `db:reset` (2027-01-02, Playwright, bước 1 đến 6), kể cả số dư sau khi thêm bill ở bước 3 và sau hai khoản thanh toán ở bước 4. Mật khẩu chung của tài khoản mẫu: `Matkhau12345`.
 
 ## Chuẩn bị (làm trước buổi demo, không làm trước mặt cô)
 1. Docker Desktop đang bật. `npm run db:up`.
@@ -54,7 +54,7 @@ Ghi tiếp một khoản: Bình trả An **50.000**. Bình đang nợ 26.667 nê
 Điểm để nói: việc quyết định "có trả dư không" nằm ở server trong một transaction đã khóa nhóm, nên hai người cùng ghi một lúc không cho kết quả sai (`payment.service.ts`, mục 3E.3 của `business-logic.md`).
 
 ## Bước 5. Thống kê (1 phút)
-Bấm "Thống kê chi tiêu". Cột theo tháng (mặc định 6 tháng gần nhất), và bảng "Đã trả" và "Đã tiêu" của từng thành viên. Cột của tháng có bill mới cao thêm 100.000 ₫ (chưa kiểm bằng mắt trên dữ liệu đã thêm bill; kiểm khi tập demo).
+Bấm "Thống kê chi tiêu". Cột theo tháng (mặc định 6 tháng gần nhất), và bảng "Đã trả" và "Đã tiêu" của từng thành viên. Tổng chi tiêu tăng từ 1.440.000 ₫ lên **1.540.000 ₫** sau bill 100.000 ₫. Dữ liệu mẫu chưa có bill nào ở tháng hiện tại (T1/27), nên cột T1/27 **xuất hiện mới**, cao bằng 100.000 ₫ (không phải "cao thêm"). Hai khoản thanh toán ở bước 4 không làm đổi tổng chi tiêu hay biểu đồ.
 
 ## Bước 6. Quyền truy cập (1 phút)
 Ở cửa sổ ẩn danh, đăng nhập **Dũng**. Dũng không ở nhóm Đà Lạt. Dán địa chỉ trang nhóm Đà Lạt (copy từ cửa sổ của An) vào thanh địa chỉ: hiện trang **"Không tìm thấy trang này"**, giống hệt trang cho một nhóm không tồn tại. Không lộ việc nhóm đó có tồn tại hay không.

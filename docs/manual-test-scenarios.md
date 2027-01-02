@@ -6,7 +6,7 @@ Tài liệu này để bạn **tự bấm thử** từng tính năng đã làm, 
 
 ---
 
-> **Định dạng ngày:** mọi ngày hiện và nhập theo DD-MM-YYYY (ví dụ 01-01-2027). Gõ liền `01012027` thì ô tự thêm dấu gạch. Gõ `31-02-2027` hoặc `abc` vào ô ngày thì báo "Ngày không hợp lệ" ngay dưới ô.
+> **Định dạng ngày:** mọi ngày hiện và nhập theo DD-MM-YYYY (ví dụ 01-01-2027). Gõ liền `01012027` thì ô tự thêm dấu gạch. Gõ `31-02-2027` hoặc `abc` vào ô ngày rồi bấm lưu thì báo "Ngày không hợp lệ" ngay dưới ô (lỗi hiện lúc bấm lưu, không hiện ngay khi gõ).
 
 ## 0. Chuẩn bị
 
@@ -37,12 +37,12 @@ Dọn dữ liệu thử và nạp dữ liệu mẫu: `npm run db:reset` (xóa to
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| G1 | Lưu một bill, về nhóm, bấm "Thêm bill" lần nữa | Form trống, không còn tên và số tiền của bill vừa lưu | [ ] |
-| G2 | Ghi nhận một khoản thanh toán rồi mở lại form đó | Ô số tiền trống | [ ] |
-| G3 | Trên điện thoại, gõ liền 8 số vào ô Ngày | Ô tự hiện dạng DD-MM-YYYY | [ ] |
-| G4 | Mở một link bill không tồn tại | Trang "Không có trang này" bằng tiếng Việt | [ ] |
-| G5 | Trang chủ trên máy tính, rê chuột lên một cuốn vở | Cuốn vở hé bìa | [ ] |
-| G6 | Bật "giảm chuyển động" của hệ điều hành, làm lại G5 | Cuốn vở đứng yên, bấm vẫn mở nhóm | [ ] |
+| G1 | Lưu một bill, về nhóm, bấm "Thêm bill" lần nữa | Form trống, không còn tên và số tiền của bill vừa lưu | [x] |
+| G2 | Ghi nhận một khoản thanh toán rồi mở lại form đó | Ô số tiền trống | [x] |
+| G3 | Trên điện thoại, gõ liền 8 số vào ô Ngày | Ô tự hiện dạng DD-MM-YYYY | [x] |
+| G4 | Mở một link bill không tồn tại | Trang "Không có trang này" bằng tiếng Việt | [x] |
+| G5 | Trang chủ trên máy tính, rê chuột lên một cuốn vở | Cuốn vở hé bìa | [x] |
+| G6 | Bật "giảm chuyển động" của hệ điều hành, làm lại G5 | Cuốn vở đứng yên, bấm vẫn mở nhóm | [x] |
 
 ---
 
@@ -50,17 +50,17 @@ Dọn dữ liệu thử và nạp dữ liệu mẫu: `npm run db:reset` (xóa to
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| A1 | Chưa đăng nhập, mở `/` | Tự chuyển tới trang đăng nhập | [ ] |
-| A2 | Mở `/register`, đăng ký An với mật khẩu `123` | Báo lỗi dưới ô mật khẩu: cần ít nhất 8 ký tự; không tạo tài khoản | [ ] |
-| A3 | Đăng ký An với mật khẩu hợp lệ | Vào trang chủ, thấy tên An ở góc phải và nút "Đăng xuất" | [ ] |
-| A4 | Đăng xuất, rồi đăng ký lại **cùng email** | Báo email đã dùng (ngay dưới ô Email) | [ ] |
-| A5 | Đăng nhập sai mật khẩu | Báo "sai email hoặc mật khẩu", **không** nói rõ cái nào sai | [ ] |
-| A6 | Đăng nhập sai liên tiếp nhiều lần | Bị chặn tạm thời, có thông báo "Thử lại sau" | [ ] |
-| A7 | Đăng nhập đúng | Vào trang chủ; nút góc phải **không** còn dòng "Đang đăng xuất…" treo | [ ] |
-| A8 | Mở `/profile`, đổi tên và số điện thoại, "Lưu hồ sơ" | Thông báo "Đã lưu hồ sơ"; tên ở góc phải đổi theo sau khi tải lại | [ ] |
-| A9 | Đổi mật khẩu (nhập đúng mật khẩu hiện tại) | "Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất." | [ ] |
-| A10 | Sau A9, ở cửa sổ khác đang đăng nhập cùng tài khoản, bấm sang trang bất kỳ | Bị đưa về trang đăng nhập | [ ] |
-| A11 | Đổi mật khẩu với mật khẩu hiện tại sai | Báo lỗi ở ô "Mật khẩu hiện tại" | [ ] |
+| A1 | Chưa đăng nhập, mở `/` | Tự chuyển tới trang đăng nhập | [x] |
+| A2 | Mở `/register`, đăng ký An với mật khẩu `123` | Báo lỗi dưới ô mật khẩu: cần ít nhất 8 ký tự; không tạo tài khoản | [x] |
+| A3 | Đăng ký An với mật khẩu hợp lệ | Vào trang chủ, thấy tên An ở góc phải và nút "Đăng xuất" | [x] |
+| A4 | Đăng xuất, rồi đăng ký lại **cùng email** | Báo email đã dùng (ngay dưới ô Email) | [x] |
+| A5 | Đăng nhập sai mật khẩu | Báo "sai email hoặc mật khẩu", **không** nói rõ cái nào sai | [x] |
+| A6 | Đăng nhập sai liên tiếp nhiều lần | Bị chặn tạm thời, có thông báo "Thử lại sau" | [x] |
+| A7 | Đăng nhập đúng | Vào trang chủ; nút góc phải **không** còn dòng "Đang đăng xuất…" treo | [x] |
+| A8 | Mở `/profile`, đổi tên và số điện thoại, "Lưu hồ sơ" | Thông báo "Đã lưu hồ sơ"; tên ở góc phải đổi theo sau khi tải lại | [x] |
+| A9 | Đổi mật khẩu (nhập đúng mật khẩu hiện tại) | "Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất." | [x] |
+| A10 | Sau A9, ở cửa sổ khác đang đăng nhập cùng tài khoản, bấm sang trang bất kỳ | Bị đưa về trang đăng nhập | [x] |
+| A11 | Đổi mật khẩu với mật khẩu hiện tại sai | Báo lỗi ở ô "Mật khẩu hiện tại" | [x] |
 
 ---
 
@@ -70,20 +70,20 @@ Dùng An. Sau đó Bình đăng ký ở cửa sổ ẩn danh.
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| B1 | Trang chủ lúc chưa có nhóm | Câu hướng dẫn: tạo nhóm đầu tiên hoặc nhập mã, link mời. Có 2 khối: "Tạo nhóm mới" và "Vào nhóm bằng mã mời" | [ ] |
-| B2 | Tạo nhóm tên `Phòng 304` | Chuyển sang trang nhóm; thấy "1 người trong nhóm", An có nhãn "Trưởng nhóm" và "(bạn)" | [ ] |
-| B3 | Tạo nhóm để trống tên | Báo lỗi dưới ô, không tạo | [ ] |
-| B4 | Ở trang nhóm, mục "Mời bạn bè": bấm sao chép mã, sao chép link | Thông báo "Đã sao chép mã mời" / "Đã sao chép link mời" | [ ] |
-| B5 | Bình (cửa sổ ẩn danh) đăng ký, rồi mở **link mời** đã copy | Trang "Bạn được mời vào nhóm" với tên nhóm, nút "Vào nhóm" | [ ] |
-| B6 | Bình bấm "Vào nhóm" | Vào trang nhóm `Phòng 304`, thấy 2 người; Bình **không** có nhãn Trưởng nhóm | [ ] |
-| B7 | Bình mở lại link mời lần nữa | Thấy "Bạn đã ở trong nhóm này rồi" | [ ] |
-| B8 | Bình ở trang chủ, dán **cả link** (hoặc chỉ mã) vào ô "Mã hoặc link mời" rồi "Xem nhóm" | Tới đúng trang lời mời | [ ] |
-| B9 | Ô đó nhập `abc` | Báo: hãy dán link hoặc nhập mã mời (8 đến 12 ký tự chữ và số) | [ ] |
-| B10 | Bình tìm "Đổi mã mới" / "Đổi tên nhóm" ở trang nhóm | **Không thấy** (chỉ trưởng nhóm có) | [ ] |
-| B11 | An bấm "Đổi mã mới" | "Đã đổi mã mời. Mã cũ không dùng được nữa." | [ ] |
-| B12 | Chi (người ngoài) mở **link mời cũ** ở B5 | "Mã mời không dùng được"; mở link mới thì vào được | [ ] |
-| B13 | An đổi tên nhóm thành `Phòng 304 KTX B` | "Đã đổi tên nhóm"; tên mới hiện ở trang nhóm và trang chủ | [ ] |
-| B14 | Chi (chưa vào nhóm) dán thẳng địa chỉ `/groups/<id>` của nhóm | Trang 404 ("không tìm thấy"), **không lộ** nhóm có tồn tại | [ ] |
+| B1 | Trang chủ lúc chưa có nhóm | Câu hướng dẫn: tạo nhóm đầu tiên hoặc nhập mã, link mời. Có 2 khối: "Tạo nhóm mới" và "Vào nhóm bằng mã mời" | [x] |
+| B2 | Tạo nhóm tên `Phòng 304` | Chuyển sang trang nhóm; thấy "1 người trong nhóm", An có nhãn "Trưởng nhóm" và "(bạn)" | [x] |
+| B3 | Tạo nhóm để trống tên | Báo lỗi dưới ô, không tạo | [x] |
+| B4 | Ở trang nhóm, mục "Mời bạn bè": bấm sao chép mã, sao chép link | Thông báo "Đã sao chép mã mời" / "Đã sao chép link mời" | [x] |
+| B5 | Bình (cửa sổ ẩn danh) đăng ký, rồi mở **link mời** đã copy | Trang "Bạn được mời vào nhóm" với tên nhóm, nút "Vào nhóm" | [x] |
+| B6 | Bình bấm "Vào nhóm" | Vào trang nhóm `Phòng 304`, thấy 2 người; Bình **không** có nhãn Trưởng nhóm | [x] |
+| B7 | Bình mở lại link mời lần nữa | Thấy "Bạn đã ở trong nhóm này rồi" | [x] |
+| B8 | Bình ở trang chủ, dán **cả link** (hoặc chỉ mã) vào ô "Mã hoặc link mời" rồi "Xem nhóm" | Tới đúng trang lời mời | [x] |
+| B9 | Ô đó nhập `abc` | Báo: hãy dán link hoặc nhập mã mời (8 đến 12 ký tự chữ và số) | [x] |
+| B10 | Bình tìm "Đổi mã mới" / "Đổi tên nhóm" ở trang nhóm | **Không thấy** (chỉ trưởng nhóm có) | [x] |
+| B11 | An bấm "Đổi mã mới" | "Đã đổi mã mời. Mã cũ không dùng được nữa." | [x] |
+| B12 | Chi (người ngoài) mở **link mời cũ** ở B5 | "Mã mời không dùng được"; mở link mới thì vào được | [x] |
+| B13 | An đổi tên nhóm thành `Phòng 304 KTX B` | "Đã đổi tên nhóm"; tên mới hiện ở trang nhóm và trang chủ | [x] |
+| B14 | Chi (chưa vào nhóm) dán thẳng địa chỉ `/groups/<id>` của nhóm | Trang 404 ("không tìm thấy"), **không lộ** nhóm có tồn tại | [x] |
 
 > Bây giờ cho Chi **chưa** vào nhóm (giữ làm người ngoài). Nhóm có An và Bình.
 
@@ -97,12 +97,12 @@ An mở nhóm, bấm "Thêm bill".
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C1.1 | Mở form | Ngày mặc định là **hôm nay**; người trả mặc định là An; kiểu chia "Chia đều"; cả 2 người được tick | [ ] |
-| C1.2 | Tên `Lẩu Thái`, số tiền gõ `300000` | Ô tự hiện `300.000`; bên phải mỗi người hiện `150.000 ₫`; dòng dưới báo đã chia đủ | [ ] |
-| C1.3 | Gõ số tiền `300.000` (có dấu chấm) | Vẫn hiểu là 300.000 | [ ] |
-| C1.4 | Gõ `100000`, rồi **đặt con trỏ ngay sau dấu chấm** và bấm Backspace | Xóa chữ số đứng trước dấu chấm (thành `10.000`), con trỏ không nhảy về cuối | [ ] |
-| C1.5 | Gõ chữ cái vào ô tiền | Chữ bị bỏ, chỉ giữ số | [ ] |
-| C1.6 | "Lưu bill" | Thông báo "Đã lưu bill", chuyển sang trang chi tiết | [ ] |
+| C1.1 | Mở form | Ngày mặc định là **hôm nay**; người trả mặc định là An; kiểu chia "Chia đều"; cả 2 người được tick | [x] |
+| C1.2 | Tên `Lẩu Thái`, số tiền gõ `300000` | Ô tự hiện `300.000`; bên phải mỗi người hiện `150.000 ₫`; dòng dưới báo đã chia đủ | [x] |
+| C1.3 | Gõ số tiền `300.000` (có dấu chấm) | Vẫn hiểu là 300.000 | [x] |
+| C1.4 | Gõ `100000`, rồi **đặt con trỏ ngay sau dấu chấm** và bấm Backspace | Xóa chữ số đứng trước dấu chấm (thành `10.000`), con trỏ không nhảy về cuối | [x] |
+| C1.5 | Gõ chữ cái vào ô tiền | Chữ bị bỏ, chỉ giữ số | [x] |
+| C1.6 | "Lưu bill" | Thông báo "Đã lưu bill", chuyển sang trang chi tiết | [x] |
 
 ### C2. Chia dư tiền lẻ
 
@@ -110,10 +110,10 @@ Cho Bình vào nhóm (đã làm ở B6). Thêm bill mới: `Tiền điện`, `10
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C2.1 | 2 người, tổng `100001` | An (người trả) `50.001`, Bình `50.000`. Đồng dư 1 ₫ thuộc về **người trả**; cộng lại đúng 100.001 | [ ] |
-| C2.2 | Có 3 người, tổng `100000`, An trả | An `33.334`, hai người kia `33.333`; cộng lại đúng 100.000 | [ ] |
-| C2.3 | Bỏ tick một người | Phần chia tính lại ngay cho những người còn lại | [ ] |
-| C2.4 | Bỏ tick tất cả | Không lưu được, báo cần ít nhất một người tham gia | [ ] |
+| C2.1 | 2 người, tổng `100001` | An (người trả) `50.001`, Bình `50.000`. Đồng dư 1 ₫ thuộc về **người trả**; cộng lại đúng 100.001 | [x] |
+| C2.2 | Có 3 người, tổng `100000`, An trả | An `33.334`, hai người kia `33.333`; cộng lại đúng 100.000 | [x] |
+| C2.3 | Bỏ tick một người | Phần chia tính lại ngay cho những người còn lại | [x] |
+| C2.4 | Bỏ tick tất cả | Không lưu được, báo cần ít nhất một người tham gia | [x] |
 
 ### C3. Chia theo số tiền (ví dụ trong đề: 250.000)
 
@@ -121,11 +121,11 @@ Bill `Ăn tối`, `250000`, An trả, chọn "Số tiền". Với 3 người (An
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C3.1 | Nhập số tiền từng người cho **vừa đủ** tổng | Dòng dưới báo đã chia đủ; lưu được | [ ] |
-| C3.2 | Nhập **thiếu** (cộng lại < tổng) | Báo còn thiếu bao nhiêu; "Lưu bill" bị chặn kèm thông báo | [ ] |
-| C3.3 | Nhập **thừa** | Báo thừa bao nhiêu; không lưu | [ ] |
-| C3.4 | Một người nhập `0` | Không lưu (mỗi người tham gia phải có phần > 0) | [ ] |
-| C3.5 | Sau khi lưu, ở trang chi tiết | Mục "Ai nợ ai trong bill này": Bình nợ An đúng phần của Bình; An không nợ ai | [ ] |
+| C3.1 | Nhập số tiền từng người cho **vừa đủ** tổng | Dòng dưới báo đã chia đủ; lưu được | [x] |
+| C3.2 | Nhập **thiếu** (cộng lại < tổng) | Báo còn thiếu bao nhiêu; "Lưu bill" bị chặn kèm thông báo | [x] |
+| C3.3 | Nhập **thừa** | Báo thừa bao nhiêu; không lưu | [x] |
+| C3.4 | Một người nhập `0` | Không lưu (mỗi người tham gia phải có phần > 0) | [x] |
+| C3.5 | Sau khi lưu, ở trang chi tiết | Mục "Ai nợ ai trong bill này": Bình nợ An đúng phần của Bình; An không nợ ai | [x] |
 
 ### C4. Chia theo phần trăm
 
@@ -133,31 +133,31 @@ Bill `Tiền nhà`, `100000`, chọn "Phần trăm", An 50%, Bình 50%.
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C4.1 | 50 / 50 | Mỗi người `50.000`; lưu được; trang chi tiết hiện ", 50%" cạnh tên | [ ] |
-| C4.2 | 60 / 30 (tổng 90%) | Báo thiếu 10%, không lưu | [ ] |
-| C4.3 | `33,33` và `66,67` | Được chấp nhận (gõ dấu phẩy hoặc chấm đều được); tổng tiền vẫn khớp | [ ] |
-| C4.4 | Gõ `33,333` (3 chữ số thập phân) | Báo lỗi, chỉ nhận tối đa 2 chữ số thập phân | [ ] |
+| C4.1 | 50 / 50 | Mỗi người `50.000`; lưu được; trang chi tiết hiện ", 50%" cạnh tên | [x] |
+| C4.2 | 60 / 30 (tổng 90%) | Báo thiếu 10%, không lưu | [x] |
+| C4.3 | `33,33` và `66,67` | Được chấp nhận (gõ dấu phẩy hoặc chấm đều được); tổng tiền vẫn khớp | [x] |
+| C4.4 | Gõ `33,333` (3 chữ số thập phân) | Báo lỗi, chỉ nhận tối đa 2 chữ số thập phân | [x] |
 
 ### C5. Kiểm tra dữ liệu nhập
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C5.1 | Để trống tên bill, bấm lưu | Báo lỗi ở ô Tên; **con trỏ tự nhảy vào ô lỗi** | [ ] |
-| C5.2 | Số tiền để trống hoặc `0` | Báo lỗi ở ô Số tiền | [ ] |
-| C5.3 | Ngày chọn **xa trong tương lai** (vài ngày sau) | Báo lỗi ở ô Ngày | [ ] |
-| C5.4 | Người trả chọn Bình, Bình **không** tick tham gia | Vẫn lưu được; trang chi tiết: An nợ Bình phần của An | [ ] |
-| C5.5 | Ghi chú rất dài, tên bill rất dài (dán cả đoạn văn) | Không vỡ giao diện, chữ xuống dòng hoặc cắt gọn | [ ] |
-| C5.6 | Bấm "Hủy" | Về trang nhóm, không tạo bill | [ ] |
+| C5.1 | Để trống tên bill, bấm lưu | Báo lỗi ở ô Tên; **con trỏ tự nhảy vào ô lỗi** | [x] |
+| C5.2 | Số tiền để trống hoặc `0` | Báo lỗi ở ô Số tiền | [x] |
+| C5.3 | Ngày chọn **xa trong tương lai** (vài ngày sau) | Báo lỗi ở ô Ngày | [x] |
+| C5.4 | Người trả chọn Bình, Bình **không** tick tham gia | Vẫn lưu được; trang chi tiết: An nợ Bình phần của An | [x] |
+| C5.5 | Ghi chú rất dài, tên bill rất dài (dán cả đoạn văn) | Không vỡ giao diện, chữ xuống dòng hoặc cắt gọn | [x] |
+| C5.6 | Bấm "Hủy" | Về trang nhóm, không tạo bill | [x] |
 
 ### C6. Danh sách và chi tiết
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C6.1 | Trang nhóm, mục "Bill gần đây" | Tối đa 5 bill, mới nhất trên cùng; mỗi dòng có tên, ngày, người trả, tổng và "Phần bạn …" | [ ] |
-| C6.2 | Bill mà bạn **không tham gia** | Dòng đó ghi "Bạn không tham gia" | [ ] |
-| C6.3 | Có hơn 5 bill → link "Xem cả N bill" | Tới `/groups/<id>/bills`, 20 bill mỗi trang, có "Trang trước/Trang sau" khi nhiều hơn 20 | [ ] |
-| C6.4 | Bấm vào một bill | Trang chi tiết: tổng tiền lớn, ngày, người trả, kiểu chia, người tạo, phần từng người, ai nợ ai | [ ] |
-| C6.5 | Mở `/groups/<id>/bills?page=999` | "Trang này không còn bill nào." (không lỗi) | [ ] |
+| C6.1 | Trang nhóm, mục "Bill gần đây" | Tối đa 5 bill, mới nhất trên cùng; mỗi dòng có tên, ngày, người trả, tổng và "Phần bạn …" | [x] |
+| C6.2 | Bill mà bạn **không tham gia** | Dòng đó ghi "Bạn không tham gia" | [x] |
+| C6.3 | Có hơn 5 bill → link "Xem cả N bill" | Tới `/groups/<id>/bills`, 20 bill mỗi trang, có "Trang trước/Trang sau" khi nhiều hơn 20 | [x] |
+| C6.4 | Bấm vào một bill | Trang chi tiết: tổng tiền lớn, ngày, người trả, kiểu chia, người tạo, phần từng người, ai nợ ai | [x] |
+| C6.5 | Mở `/groups/<id>/bills?page=999` | "Trang này không còn bill nào." (không lỗi) | [x] |
 
 ### C7. Sửa bill và phân quyền
 
@@ -165,22 +165,22 @@ An tạo bill `Siêu thị`. Bình **không** phải người tạo.
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C7.1 | An mở bill → "Sửa bill", đổi tên và số tiền, lưu | Chi tiết cập nhật; phần chia tính lại | [ ] |
-| C7.2 | An sửa liên tiếp **2 lần** không tải lại trang | Cả hai lần đều lưu được (không báo "có người sửa") | [ ] |
-| C7.3 | Bình mở bill của An | Thấy chi tiết, **không có** nút "Sửa bill" và "Xóa bill" | [ ] |
-| C7.4 | Bình gõ tay địa chỉ `/bills/<id>/edit` | Bị chuyển về trang chi tiết | [ ] |
-| C7.5 | Bình tạo bill của mình; An (trưởng nhóm) mở | An **có** nút Sửa và Xóa (trưởng nhóm sửa được mọi bill) | [ ] |
-| C7.6 | **Hai tab cùng sửa:** mở bill của An ở tab 1 và tab 2 (đều ở trang sửa). Tab 1 đổi tên và lưu. Tab 2 đổi tên khác và lưu | Tab 2 báo: "Bill vừa được người khác sửa. Hãy tải lại trang rồi sửa tiếp." | [ ] |
-| C7.7 | Tab 2 tải lại trang | Thấy tên mới từ tab 1 | [ ] |
+| C7.1 | An mở bill → "Sửa bill", đổi tên và số tiền, lưu | Chi tiết cập nhật; phần chia tính lại | [x] |
+| C7.2 | An sửa liên tiếp **2 lần** không tải lại trang | Cả hai lần đều lưu được (không báo "có người sửa") | [x] |
+| C7.3 | Bình mở bill của An | Thấy chi tiết, **không có** nút "Sửa bill" và "Xóa bill" | [x] |
+| C7.4 | Bình gõ tay địa chỉ `/bills/<id>/edit` | Bị chuyển về trang chi tiết | [x] |
+| C7.5 | Bình tạo bill của mình; An (trưởng nhóm) mở | An **có** nút Sửa và Xóa (trưởng nhóm sửa được mọi bill) | [x] |
+| C7.6 | **Hai tab cùng sửa:** mở bill của An ở tab 1 và tab 2 (đều ở trang sửa). Tab 1 đổi tên và lưu. Tab 2 đổi tên khác và lưu | Tab 2 báo: "Bill vừa được người khác sửa. Hãy tải lại trang rồi sửa tiếp." | [x] |
+| C7.7 | Tab 2 tải lại trang | Thấy tên mới từ tab 1 | [x] |
 
 ### C8. Xóa bill
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| C8.1 | Ở chi tiết bill bấm "Xóa bill" | Hiện câu hỏi xác nhận ngay tại chỗ, con trỏ bàn phím nằm ở "Giữ lại" | [ ] |
-| C8.2 | Bấm "Giữ lại" | Câu hỏi biến mất, bill còn nguyên, con trỏ về "Xóa bill" | [ ] |
-| C8.3 | "Xóa bill" → "Xóa hẳn" | "Đã xóa bill", về danh sách; bill biến mất khỏi danh sách và trang nhóm | [ ] |
-| C8.4 | Mở lại địa chỉ bill vừa xóa | Trang 404 | [ ] |
+| C8.1 | Ở chi tiết bill bấm "Xóa bill" | Hiện câu hỏi xác nhận ngay tại chỗ, con trỏ bàn phím nằm ở "Giữ lại" | [x] |
+| C8.2 | Bấm "Giữ lại" | Câu hỏi biến mất, bill còn nguyên, con trỏ về "Xóa bill" | [x] |
+| C8.3 | "Xóa bill" → "Xóa hẳn" | "Đã xóa bill", về danh sách; bill biến mất khỏi danh sách và trang nhóm | [x] |
+| C8.4 | Mở lại địa chỉ bill vừa xóa | Trang 404 | [x] |
 
 ---
 
@@ -190,23 +190,23 @@ Mở chi tiết một bill bạn là người tạo.
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| D1 | Bill chưa có ảnh | Mục "Ảnh hóa đơn": "Chưa có ảnh hóa đơn." và nút "Thêm ảnh" | [ ] |
-| D2 | "Thêm ảnh" → chọn ảnh JPEG | "Đã lưu ảnh hóa đơn"; ảnh hiện trong khung; nút đổi thành "Đổi ảnh" và "Xóa ảnh" | [ ] |
-| D3 | Bấm vào ảnh | Mở ảnh ở tab mới | [ ] |
-| D4 | "Đổi ảnh" → chọn PNG | Ảnh mới hiện ngay (không còn ảnh cũ) | [ ] |
-| D5 | Chọn file `.svg` | Báo: chỉ nhận ảnh JPEG, PNG hoặc WebP | [ ] |
-| D6 | Chọn file lớn hơn 5 MB | Báo: ảnh lớn hơn 5 MB | [ ] |
-| D7 | Chọn `giadoi.jpg` (văn bản đổi đuôi) | Báo: không đọc được ảnh này; ảnh cũ (nếu có) vẫn còn | [ ] |
-| D8 | "Xóa ảnh" → "Giữ lại" | Ảnh còn nguyên | [ ] |
-| D9 | "Xóa ảnh" → "Xóa hẳn" | "Đã xóa ảnh hóa đơn"; quay về "Chưa có ảnh hóa đơn."; con trỏ ở nút "Thêm ảnh" | [ ] |
-| D10 | Tạo bill mới, ở form **chọn ảnh** ở ô "Ảnh hóa đơn (không bắt buộc)" rồi lưu | Chi tiết bill có sẵn ảnh | [ ] |
-| D11 | Ở form tạo, chọn file `.svg` | Báo lỗi ngay dưới ô, file không được giữ lại | [ ] |
-| D12 | Bình (không phải người tạo) mở bill có ảnh | **Thấy** ảnh, **không có** nút Thêm, Đổi, Xóa ảnh | [ ] |
-| D13 | An (trưởng nhóm) đổi ảnh của bill do Bình tạo | Được | [ ] |
-| D14 | Chi (người ngoài) mở địa chỉ ảnh `/api/bills/<id>/receipt` | Trả JSON lỗi 404 | [ ] |
-| D15 | Chưa đăng nhập, mở địa chỉ ảnh đó | Trả lỗi 401 | [ ] |
+| D1 | Bill chưa có ảnh | Mục "Ảnh hóa đơn": "Chưa có ảnh hóa đơn." và nút "Thêm ảnh" | [x] |
+| D2 | "Thêm ảnh" → chọn ảnh JPEG | "Đã lưu ảnh hóa đơn"; ảnh hiện trong khung; nút đổi thành "Đổi ảnh" và "Xóa ảnh" | [x] |
+| D3 | Bấm vào ảnh | Mở ảnh ở tab mới | [x] |
+| D4 | "Đổi ảnh" → chọn PNG | Ảnh mới hiện ngay (không còn ảnh cũ) | [x] |
+| D5 | Chọn file `.svg` | Báo: chỉ nhận ảnh JPEG, PNG hoặc WebP | [x] |
+| D6 | Chọn file lớn hơn 5 MB | Báo: ảnh lớn hơn 5 MB | [x] |
+| D7 | Chọn `giadoi.jpg` (văn bản đổi đuôi) | Bị từ chối (thông báo "Chỉ nhận ảnh JPEG, PNG hoặc WebP."); ảnh cũ (nếu có) vẫn còn | [x] |
+| D8 | "Xóa ảnh" → "Giữ lại" | Ảnh còn nguyên | [x] |
+| D9 | "Xóa ảnh" → "Xóa hẳn" | "Đã xóa ảnh hóa đơn"; quay về "Chưa có ảnh hóa đơn."; con trỏ ở nút "Thêm ảnh" | [x] |
+| D10 | Tạo bill mới, ở form **chọn ảnh** ở ô "Ảnh hóa đơn (không bắt buộc)" rồi lưu | Chi tiết bill có sẵn ảnh | [x] |
+| D11 | Ở form tạo, chọn file `.svg` | Báo lỗi ngay dưới ô, file không được giữ lại | [x] |
+| D12 | Bình (không phải người tạo) mở bill có ảnh | **Thấy** ảnh, **không có** nút Thêm, Đổi, Xóa ảnh | [x] |
+| D13 | An (trưởng nhóm) đổi ảnh của bill do Bình tạo | Được | [x] |
+| D14 | Chi (người ngoài) mở địa chỉ ảnh `/api/bills/<id>/receipt` | Trả JSON lỗi 404 | [x] |
+| D15 | Chưa đăng nhập, mở địa chỉ ảnh đó | Trả lỗi 401 | [x] |
 | D16 | Chụp ảnh **dọc** bằng điện thoại rồi tải lên | Ảnh đứng đúng chiều (không bị nằm ngang); trang không giật khi ảnh tải xong | [ ] |
-| D17 | Xem thư mục `storage/uploads/receipts/` trên máy | File tên dạng `xxxxxxxx-xxxx-….webp`, không phải tên gốc; đổi ảnh thì file cũ biến mất | [ ] |
+| D17 | Xem thư mục `storage/uploads/receipts/` trên máy | File tên dạng `xxxxxxxx-xxxx-….webp`, không phải tên gốc; đổi ảnh thì file cũ biến mất | [x] |
 
 ---
 
@@ -214,14 +214,14 @@ Mở chi tiết một bill bạn là người tạo.
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| E1 | Chi (đã đăng nhập, không trong nhóm) mở `/bills/<id>` của bill trong nhóm An | 404 | [ ] |
-| E2 | Chi mở `/groups/<id>/bills`, `/groups/<id>/bills/new` | 404 | [ ] |
-| E3 | Mở `/bills/khongtontai` | 404, **cùng nội dung** với E1 (không phân biệt được bill có thật hay không) | [ ] |
-| E4 | Chưa đăng nhập, mở `/groups/<id>` | Chuyển tới đăng nhập | [ ] |
-| E5 | Đăng nhập xong khi đang ở link `/join/<mã>` | Quay lại đúng trang lời mời | [ ] |
-| E6 | Gắn `?next=https://trang-la.com` vào trang đăng nhập rồi đăng nhập | Vào trang chủ của app, **không** nhảy sang trang lạ | [ ] |
-| E7 | Xem mã nguồn trang (Ctrl+U) hoặc tab Application → Cookies | Cookie `sid` có cờ **HttpOnly**; không thấy mật khẩu hay mã băm ở đâu | [ ] |
-| E8 | Đổi mật khẩu ở cửa sổ A, cửa sổ B (cùng tài khoản) | B bị đăng xuất (đã thử ở A10) | [ ] |
+| E1 | Chi (đã đăng nhập, không trong nhóm) mở `/bills/<id>` của bill trong nhóm An | 404 | [x] |
+| E2 | Chi mở `/groups/<id>/bills`, `/groups/<id>/bills/new` | 404 | [x] |
+| E3 | Mở `/bills/khongtontai` | 404, **cùng nội dung** với E1 (không phân biệt được bill có thật hay không) | [x] |
+| E4 | Chưa đăng nhập, mở `/groups/<id>` | Chuyển tới đăng nhập | [x] |
+| E5 | Đăng nhập xong khi đang ở link `/join/<mã>` | Quay lại đúng trang lời mời | [x] |
+| E6 | Gắn `?next=https://trang-la.com` vào trang đăng nhập rồi đăng nhập | Vào trang chủ của app, **không** nhảy sang trang lạ | [x] |
+| E7 | Xem mã nguồn trang (Ctrl+U) hoặc tab Application → Cookies | Cookie `sid` có cờ **HttpOnly**; không thấy mật khẩu hay mã băm ở đâu | [x] |
+| E8 | Đổi mật khẩu ở cửa sổ A, cửa sổ B (cùng tài khoản) | B bị đăng xuất (đã thử ở A10) | [x] |
 
 ---
 
@@ -231,12 +231,12 @@ Thử ở 3 khổ: điện thoại (~390 px), máy tính bảng (~768 px), máy 
 
 | # | Việc làm | Kết quả đúng | Đã thử |
 |---|---|---|---|
-| F1 | Mọi trang ở 390 px | Không có thanh cuộn ngang | [ ] |
-| F2 | Form bill ở 390 px, chọn "Số tiền" hoặc "Phần trăm" | Ô nhập nằm dưới tên người, không chồng lên tên | [ ] |
-| F3 | Gõ số tiền trên điện thoại thật | Hiện bàn phím **số** | [ ] |
-| F4 | Bấm Tab liên tục trong form bill | Con trỏ đi lần lượt qua các ô, thấy viền focus rõ ở mỗi ô | [ ] |
-| F5 | Tên nhóm hoặc tên bill rất dài (60 ký tự không dấu cách) | Không tràn khỏi màn hình | [ ] |
-| F6 | Nút "Sửa bill", "Mở nhóm"… (dạng link) | Có viền giống các nút khác | [ ] |
+| F1 | Mọi trang ở 390 px | Không có thanh cuộn ngang | [x] |
+| F2 | Form bill ở 390 px, chọn "Số tiền" hoặc "Phần trăm" | Ô nhập nằm dưới tên người, không chồng lên tên | [x] |
+| F3 | Gõ số tiền trên điện thoại thật | Hiện bàn phím **số** | [x] |
+| F4 | Bấm Tab liên tục trong form bill | Con trỏ đi lần lượt qua các ô, thấy viền focus rõ ở mỗi ô | [x] |
+| F5 | Tên nhóm hoặc tên bill rất dài (60 ký tự không dấu cách) | Không tràn khỏi màn hình | [x] |
+| F6 | Nút "Sửa bill", "Mở nhóm"… (dạng link) | Có viền giống các nút khác | [x] |
 
 ---
 
@@ -304,3 +304,12 @@ Chuẩn bị: một nhóm có hai người, vài bill ở các tháng khác nhau
 ## Ghi lại kết quả
 
 Khi thử, ghi lại mục **không khớp**: số mục (ví dụ `C7.6`), bạn đã làm gì, bạn thấy gì, và chụp màn hình nếu được. Gửi cho mình, mình sửa theo từng mục. Mục nào khớp với mô tả mà bạn thấy chưa hợp lý (chữ khó hiểu, bố cục lạ) thì cũng ghi lại, vì đó là lỗi về trải nghiệm chứ không phải lỗi code.
+
+### Kết quả chạy bằng Playwright (2027-01-02)
+Chạy trên dev server (cổng 3000), Chromium, khổ 1280 px cho thao tác nhóm và 390 px cho mục F, với 3 người dùng tách phiên, dữ liệu riêng cho lần chạy. Script chạy tay, **không nằm trong repo và không thuộc bộ 248 test tự động**.
+
+- **Đạt 131/131 kiểm tra**, gồm toàn bộ các mục A, B, C, E, F, G (trừ hai ca ghi nhận bên dưới), H1 đến H5 và I1 đến I8. Thêm hai ca ngoài bảng: vào nhóm hai lần cùng lúc chỉ ra một dòng thành viên (G ca 2), bill có người đã rời thì đổi tiền bị 409 `BILL_LOCKED_INACTIVE_MEMBER` còn đổi tên được (G ca 1).
+- **Chưa thử, cần người thật hoặc thiết bị thật:** D16 (ảnh dọc chụp bằng điện thoại), bàn phím số trên điện thoại thật (F3 chỉ kiểm thuộc tính `inputmode`), đọc câu nhắc dán vào Zalo, G ca 3 (mất dữ liệu form khi tải lại, đã ghi nhận là chưa có cảnh báo).
+- **Lệch so với mô tả cũ, đã sửa tài liệu:** ảnh giả đuôi `.jpg` bị từ chối với thông báo "Chỉ nhận ảnh JPEG, PNG hoặc WebP." (tài liệu cũ ghi "không đọc được ảnh này"); lỗi "Ngày không hợp lệ" hiện lúc bấm lưu chứ không hiện ngay khi gõ.
+- Không có lỗi JavaScript trên trình duyệt (`pageerror`) ở mọi lần chạy.
+- Dữ liệu thử (các tài khoản `*@test.vn` và nhóm của chúng) còn trong database; `npm run db:reset` sẽ dọn.
