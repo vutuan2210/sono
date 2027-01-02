@@ -5,6 +5,7 @@ import { BillForm } from "@/components/bills/bill-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { PageTop } from "@/components/layout/page-top";
+import { ResetOnLeave } from "@/components/reset-on-leave";
 import { orNotFound } from "@/server/page-errors";
 import { requirePageUser } from "@/server/services/access";
 import { getBill } from "@/server/services/bill.service";
@@ -37,6 +38,7 @@ async function EditBillContent({ params }: Pick<PageProps<"/bills/[billId]/edit"
       <PageTop back={{ href: `/bills/${bill.id}`, label: "Về chi tiết bill" }} title="Sửa bill" />
       <div className="sheet -mt-12 max-w-2xl">
         {/* key theo version: sau mỗi lần lưu, form dựng lại từ dữ liệu mới, không giữ trạng thái cũ của trang đã lưu đệm. */}
+        <ResetOnLeave>
           <BillForm
             key={bill.version}
             groupId={bill.groupId}
@@ -54,6 +56,7 @@ async function EditBillContent({ params }: Pick<PageProps<"/bills/[billId]/edit"
               percent: Object.fromEntries(bill.shares.filter((s) => s.percent !== undefined).map((s) => [s.userId, pct(s.percent as number)])),
             }}
           />
+        </ResetOnLeave>
       </div>
     </>
   );

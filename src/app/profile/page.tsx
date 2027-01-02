@@ -5,6 +5,7 @@ import { ChangePasswordForm, ProfileForm } from "@/components/auth/profile-forms
 import { AppShell } from "@/components/layout/app-shell";
 import { SheetSkeleton } from "@/components/layout/page-skeleton";
 import { PageTop } from "@/components/layout/page-top";
+import { ResetOnLeave } from "@/components/reset-on-leave";
 import { getCurrentUser } from "@/server/services/access";
 
 export const metadata: Metadata = { title: "Hồ sơ" };
@@ -32,14 +33,18 @@ async function ProfileContent() {
         <h2 id="info" className="mb-4 text-title font-semibold">
           Thông tin của bạn
         </h2>
+        <ResetOnLeave>
           <ProfileForm name={user.name} phone={user.phone ?? ""} />
+        </ResetOnLeave>
       </section>
 
       <section className="mt-10 border-t border-oli pt-8" aria-labelledby="password">
         <h2 id="password" className="mb-4 text-title font-semibold">
           Đổi mật khẩu
         </h2>
+        <ResetOnLeave>
           <ChangePasswordForm />
+        </ResetOnLeave>
       </section>
     </div>
   );

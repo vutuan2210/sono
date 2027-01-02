@@ -7,6 +7,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { PageTop } from "@/components/layout/page-top";
 import { RemindButton } from "@/components/ledger/remind-button";
+import { ResetOnLeave } from "@/components/reset-on-leave";
 import { buttonVariants } from "@/components/ui/button";
 import { formatYmd } from "@/lib/dates";
 import { formatVnd } from "@/lib/format-vnd";
@@ -121,13 +122,17 @@ async function GroupsContent() {
           <h2 id="new-group" className="mb-4 text-title font-semibold">
             Tạo nhóm mới
           </h2>
+          <ResetOnLeave>
             <CreateGroupForm />
+          </ResetOnLeave>
         </section>
         <section aria-labelledby="join-group">
           <h2 id="join-group" className="mb-4 text-title font-semibold">
             Vào nhóm bằng mã mời
           </h2>
+          <ResetOnLeave>
             <JoinGroupForm />
+          </ResetOnLeave>
         </section>
       </div>
     </div>

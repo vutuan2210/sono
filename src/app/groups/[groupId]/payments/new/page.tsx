@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { PageTop } from "@/components/layout/page-top";
 import { PaymentForm } from "@/components/payments/payment-form";
+import { ResetOnLeave } from "@/components/reset-on-leave";
 import { todayInVietnam } from "@/lib/dates";
 import { orNotFound } from "@/server/page-errors";
 import { requirePageUser } from "@/server/services/access";
@@ -42,12 +43,14 @@ async function NewPaymentContent({ params, searchParams }: Pick<PageProps<"/grou
         {others.length === 0 ? (
           <p className="text-body text-chi-nhat">Nhóm chưa có người khác để ghi nhận thanh toán. Hãy mời bạn bè vào nhóm trước.</p>
         ) : (
+          <ResetOnLeave>
             <PaymentForm
               groupId={groupId}
               meId={user.id}
               members={members.map((m) => ({ userId: m.userId, name: m.name, active: true }))}
               initial={{ fromUserId: user.id, toUserId, amount, paidAt: todayInVietnam(), note: "" }}
             />
+          </ResetOnLeave>
         )}
       </div>
     </>

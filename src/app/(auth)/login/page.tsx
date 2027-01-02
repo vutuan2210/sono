@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
+import { ResetOnLeave } from "@/components/reset-on-leave";
 import { safeNext } from "@/lib/safe-next";
 import { getCurrentUser } from "@/server/services/access";
 
@@ -25,7 +26,9 @@ async function LoginContent({ searchParams }: { searchParams: PageProps<"/login"
     <>
       <h1 className="font-heading text-h1 font-bold tracking-tight text-balance">Đăng nhập</h1>
       <p className="mt-1 mb-6 text-body text-chi-nhat">Xem ai nợ ai trong nhóm của bạn.</p>
+      <ResetOnLeave>
         <LoginForm next={next} />
+      </ResetOnLeave>
     </>
   );
 }

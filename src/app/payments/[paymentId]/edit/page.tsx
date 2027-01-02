@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { PageTop } from "@/components/layout/page-top";
 import { PaymentForm } from "@/components/payments/payment-form";
+import { ResetOnLeave } from "@/components/reset-on-leave";
 import { orNotFound } from "@/server/page-errors";
 import { requirePageUser } from "@/server/services/access";
 import { listMembers } from "@/server/services/group.service";
@@ -35,6 +36,7 @@ async function EditPaymentContent({ params }: Pick<PageProps<"/payments/[payment
       <PageTop back={{ href: `/groups/${payment.groupId}/payments`, label: "Về lịch sử thanh toán" }} title="Sửa khoản thanh toán" />
       <div className="sheet -mt-12 max-w-2xl">
         {/* key theo version: sau mỗi lần lưu, form dựng lại từ dữ liệu mới (giống trang sửa bill). */}
+        <ResetOnLeave>
           <PaymentForm
             key={payment.version}
             groupId={payment.groupId}
@@ -43,6 +45,7 @@ async function EditPaymentContent({ params }: Pick<PageProps<"/payments/[payment
             edit={{ paymentId: payment.id, version: payment.version, lockedMoney: payment.lockedFields !== undefined }}
             initial={{ fromUserId: payment.from.id, toUserId: payment.to.id, amount: payment.amount, paidAt: payment.paidAt, note: payment.note ?? "" }}
           />
+        </ResetOnLeave>
       </div>
     </>
   );

@@ -4,6 +4,7 @@ import { BillForm } from "@/components/bills/bill-form";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { PageTop } from "@/components/layout/page-top";
+import { ResetOnLeave } from "@/components/reset-on-leave";
 import { todayInVietnam } from "@/lib/dates";
 import { orNotFound } from "@/server/page-errors";
 import { requirePageUser } from "@/server/services/access";
@@ -29,6 +30,7 @@ async function NewBillContent({ params }: Pick<PageProps<"/groups/[groupId]/bill
     <>
       <PageTop back={{ href: `/groups/${groupId}`, label: "Về nhóm" }} title="Bill mới" />
       <div className="sheet -mt-12 max-w-2xl">
+        <ResetOnLeave>
           <BillForm
             groupId={groupId}
             members={members.map((m) => ({ userId: m.userId, name: m.name, active: true }))}
@@ -45,6 +47,7 @@ async function NewBillContent({ params }: Pick<PageProps<"/groups/[groupId]/bill
               percent: {},
             }}
           />
+        </ResetOnLeave>
       </div>
     </>
   );
