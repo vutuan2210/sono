@@ -1,0 +1,26 @@
+<h1 id="c9">9. Kiểm thử</h1>
+
+<h2 id="c9-1">9.1 Kiểm thử tự động</h2>
+<div class="tiles">
+  <div class="tile"><div class="v">248</div><div class="l">test, đều đạt</div></div>
+  <div class="tile"><div class="v">24</div><div class="l">tệp test</div></div>
+  <div class="tile"><div class="v">81</div><div class="l">test lớp domain</div></div>
+  <div class="tile"><div class="v">94</div><div class="l">test lớp server</div></div>
+</div>
+<table class="t sm"><thead><tr><th style="width:12%">Nhóm</th><th style="width:31%">Tệp</th><th class="num" style="width:10%">Số test</th><th>Nội dung kiểm</th></tr></thead><tbody><tr><td><strong>Domain</strong></td><td><code>split.test.ts</code></td><td class="num">27</td><td>Ba kiểu chia, các ví dụ của đề, lỗi đầu vào, 2000 ca ngẫu nhiên kiểm tổng, độ lệch tối đa 1 ₫ và không phụ thuộc thứ tự</td></tr><tr><td><strong>Domain</strong></td><td><code>settle.test.ts</code></td><td class="num">19</td><td>Tham lam (ví dụ đề, tối đa n−1 giao dịch, xác định), nợ theo cặp, bù trừ hai chiều, trả dư, 2000 nhóm ngẫu nhiên</td></tr><tr><td><strong>Domain</strong></td><td><code>balance.test.ts</code></td><td class="num">12</td><td>Số dư ròng, bất biến tổng bằng 0, bỏ bill và thanh toán đã xóa</td></tr><tr><td><strong>Domain</strong></td><td><code>money.test.ts</code></td><td class="num">13</td><td>Kiểm số tiền hợp lệ, thứ tự ưu tiên chia phần dư</td></tr><tr><td><strong>Domain</strong></td><td><code>stats.test.ts</code></td><td class="num">10</td><td>Gom theo tháng, người trả nhiều nhất, người nợ nhiều nhất</td></tr><tr><td><strong>Schema</strong></td><td><code>auth, bill, group, stats</code></td><td class="num">37</td><td>Đăng ký, đăng nhập, đổi mật khẩu; bill và phần trăm, khóa lạ bị từ chối; tên nhóm; khoảng tháng</td></tr><tr><td><strong>Thư viện</strong></td><td><code>safe-next</code></td><td class="num">16</td><td>Chống chuyển hướng ra ngoài sau đăng nhập</td></tr><tr><td><strong>Thư viện</strong></td><td><code>bill-draft</code></td><td class="num">9</td><td>Tính trước phần chia ở trình duyệt</td></tr><tr><td><strong>Thư viện</strong></td><td><code>dates, invite-link, receipt-file</code></td><td class="num">11</td><td>Ngày, link mời, kiểm tệp ảnh</td></tr><tr><td><strong>Server</strong></td><td><code>bill.service</code></td><td class="num">15</td><td>Tạo, sửa, xóa bill; khóa khi có người đã rời; version cũ; quyền</td></tr><tr><td><strong>Server</strong></td><td><code>payment.service</code></td><td class="num">14</td><td>Thanh toán, trả dư, quyền, khóa, version</td></tr><tr><td><strong>Server</strong></td><td><code>stats, receipt, membership</code></td><td class="num">27</td><td>Thống kê; ảnh hóa đơn; rời nhóm, chuyển quyền, xóa nhóm</td></tr><tr><td><strong>Server</strong></td><td><code>http, image, password, rate-limit, invite-code</code></td><td class="num">38</td><td>Kiểm Origin và lỗi HTTP, xử lý ảnh, băm mật khẩu, chống đoán, mã mời</td></tr><tr><td colspan="2"><strong>Tổng</strong></td><td class="num"><strong>248</strong></td><td>24 tệp test</td></tr></tbody></table>
+<p>Các test của service chạy trên PostgreSQL thật (không giả lập), vì những luật quan trọng nhất (CHECK, khóa dòng, transaction) nằm ở CSDL. Mỗi tệp tạo người dùng và nhóm riêng theo nhãn ngẫu nhiên và chỉ dọn dữ liệu của chính nó, nên các tệp chạy song song mà không đụng nhau.</p>
+
+<h2 id="c9-2">9.2 Kiểm thử tính chất bằng dữ liệu ngẫu nhiên</h2>
+<p>Ngoài ví dụ cố định, các hàm tiền được kiểm bằng 2000 ca ngẫu nhiên với hạt giống cố định (chạy lại luôn cho cùng kết quả): chia đều và chia phần trăm luôn cho tổng đúng T, mọi phần ≥ 1 ₫ và lệch nhau tối đa 1 ₫; làm theo hết các gợi ý tham lam thì mọi người về 0 với tối đa n−1 giao dịch; số dư suy ra từ nợ theo cặp trùng với <code>computeNet</code>.</p>
+
+<h2 id="c9-3">9.3 Kiểm thử thủ công và trên trình duyệt</h2>
+<p>Tài liệu <code>docs/manual-test-scenarios.md</code> gồm các kịch bản theo chủ đề: tài khoản, nhóm và mã mời, bill, ảnh hóa đơn, bảo mật (thử những gì người dùng xấu có thể làm), giao diện điện thoại và máy tính, các ca dễ lỗi, thanh toán và thành viên, thống kê. Phần giao diện được mở thử trên trình duyệt thật ở ba độ rộng màn hình bằng các đoạn script Playwright dùng trong lúc phát triển; các script này không nằm trong bộ test tự động, nên con số tự động duy nhất của dự án là 248 test Vitest.</p>
+<div class="callout"><div class="hd">Các ca biên đã được phủ</div><div class="bd"><ul>
+  <li>Chia không hết (dư 1 đến 2 ₫), người trả không tham gia, bill chỉ một người.</li>
+  <li>Tổng phần chia lệch, tổng phần trăm khác 100%, phần chia 0 ₫.</li>
+  <li>Trả dư có và không xác nhận; sửa thanh toán thành số lớn hơn số đang nợ.</li>
+  <li>Hai người cùng sửa một bill (409 <code>STALE_VERSION</code>).</li>
+  <li>Thành viên đã rời: bill và thanh toán dính họ bị khóa số tiền; rời nhóm và xóa thành viên khi số dư khác 0.</li>
+  <li>Người ngoài nhóm gọi API (404); thành viên sửa bill của người khác (403); khóa lạ trong body (400).</li>
+  <li>Tải ảnh sai định dạng, quá 5 MB, tệp giả đuôi ảnh.</li>
+</ul></div></div>

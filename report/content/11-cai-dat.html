@@ -1,0 +1,55 @@
+<h1 id="c11">11. Cài đặt, dữ liệu mẫu và demo</h1>
+
+<h2 id="c11-1">11.1 Cài đặt từ máy trắng</h2>
+<p>Cần Node.js, Docker Desktop và Git. Các lệnh chạy ở thư mục gốc của dự án:</p>
+<pre class="code"><code>npm install                  # cài thư viện, tự chạy prisma generate
+cp .env.example .env         # PowerShell: Copy-Item .env.example .env
+npm run db:up                # PostgreSQL 16 trong Docker (cổng 5433)
+npm run db:seed              # tạo bảng và nạp dữ liệu mẫu (database phải trống)
+npm run dev                  # http://localhost:3000</code></pre>
+<table class="t sm">
+  <thead><tr><th style="width:30%">Lệnh</th><th>Tác dụng</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm test</code></td><td>Chạy 248 test; cần PostgreSQL đang chạy</td></tr>
+    <tr><td><code>npm run typecheck</code>, <code>npm run lint</code></td><td>Kiểm tra kiểu TypeScript và quy tắc mã</td></tr>
+    <tr><td><code>npm run build</code>, <code>npm start</code></td><td>Bản production</td></tr>
+    <tr><td><code>npm run db:reset</code></td><td><strong>Xóa sạch</strong> CSDL và ảnh, tạo lại bảng, nạp lại dữ liệu mẫu (dùng trước buổi demo)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c11-2">11.2 Dữ liệu mẫu</h2>
+<p>Script <code>prisma/seed.ts</code> tạo 5 tài khoản, 3 nhóm, 15 bill và 7 khoản thanh toán. Dữ liệu được thiết kế để phủ các tình huống khó thay vì chỉ điền cho đầy.</p>
+<table class="t sm">
+  <thead><tr><th style="width:18%">Nhóm</th><th>Tình huống minh họa</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Phòng 302</strong></td><td>4 người; có bill chia đều chẵn, chia đều không hết (100.000 cho 3 người), chia theo số tiền, chia theo %, bill "trả hộ" (người trả không tham gia), một bill và một thanh toán đã xóa mềm; số dư: An +66.667, Bình −23.334, Chi −43.333, Dũng 0; gợi ý chỉ 2 giao dịch.</td></tr>
+    <tr><td><strong>Đà Lạt</strong></td><td>Nhóm đi chơi; có bill chia dư 2 đồng (50.000 chia 3) và một khoản trả dư làm chiều nợ đảo lại.</td></tr>
+    <tr><td><strong>CLB Guitar</strong></td><td>Có thành viên đã rời nhóm (An, số dư về 0 trước khi rời): các bill và thanh toán dính họ bị khóa số tiền; có bill chia % làm tròn (33,33% / 33,33% / 33,34%).</td></tr>
+  </tbody>
+</table>
+<p>Năm tài khoản mẫu <code>an@</code>, <code>binh@</code>, <code>chi@</code>, <code>dung@</code>, <code>em@</code> (đều thuộc miền <code>demo.vn</code>) dùng chung một mật khẩu demo được in trong README và script seed.</p>
+
+<h2 id="c11-3">11.3 Kịch bản demo (7 phút)</h2>
+<ol class="n">
+  <li><strong>Trang chủ:</strong> đăng nhập An, mỗi nhóm là một cuốn vở, số dư hiện ngay trên nhãn bìa.</li>
+  <li><strong>Sổ nợ Phòng 302:</strong> số dư từng người; "để cả nhóm hết nợ" chỉ cần 2 giao dịch; nhấn [Nhắc] để sao chép câu nhắc.</li>
+  <li><strong>Thêm bill có phần dư:</strong> 100.000 chia đều cho ba người; người trả nhận đồng dư; tổng luôn đúng.</li>
+  <li><strong>Ghi nhận thanh toán và trả dư:</strong> bill gốc không đổi; thử trả quá số nợ để thấy hộp xác nhận.</li>
+  <li><strong>Thống kê:</strong> biểu đồ theo tháng cập nhật theo bill mới.</li>
+  <li><strong>Phân quyền:</strong> đăng nhập Dũng ở cửa sổ ẩn danh; mở nhóm không thuộc về mình thì chỉ thấy "không tìm thấy".</li>
+  <li><strong>Mã nguồn:</strong> mở <code>domain/split.ts</code>, <code>settle.ts</code> và một test để chỉ ra nghiệp vụ nằm ở đâu.</li>
+</ol>
+<p>Kịch bản chi tiết cùng các con số nằm trong <code>docs/demo-script.md</code>.</p>
+
+<h2 id="c11-4">11.4 Tài liệu kèm theo</h2>
+<table class="t sm">
+  <thead><tr><th style="width:32%">Tệp trong <code>docs/</code></th><th>Nội dung</th></tr></thead>
+  <tbody>
+    <tr><td><code>requirements.md</code></td><td>Đặc tả yêu cầu, quy tắc nghiệp vụ, các quyết định đã chốt</td></tr>
+    <tr><td><code>architecture.md</code>, <code>database-design.md</code>, <code>api-specification.md</code></td><td>Kiến trúc, CSDL, API (chi tiết hơn báo cáo này)</td></tr>
+    <tr><td><code>business-logic.md</code></td><td>Mỗi luật nghiệp vụ: code trích nguyên văn, ví dụ tính tay, test chứng minh</td></tr>
+    <tr><td><code>code-walkthrough.md</code></td><td>Từng tệp mã nguồn: vai trò, bên trong, vì sao viết vậy</td></tr>
+    <tr><td><code>manual-test-scenarios.md</code>, <code>demo-script.md</code></td><td>Kịch bản kiểm thử thủ công và demo</td></tr>
+    <tr><td><code>design-system.md</code></td><td>Hệ thống thiết kế giao diện</td></tr>
+  </tbody>
+</table>

@@ -1,0 +1,22 @@
+<h1 id="c12">12. Kết luận</h1>
+
+<h2 id="c12-1">12.1 Kết quả</h2>
+<p>Hệ thống đáp ứng toàn bộ chức năng bắt buộc của đề và hai mục mở rộng (gợi ý tối ưu thanh toán, đa nhóm), cùng bốn yêu cầu kỹ thuật được nhấn mạnh: CSDL phù hợp, backend xử lý nghiệp vụ tách riêng, xác thực và phân quyền, và tính nhất quán khi cập nhật. Điểm đáng giá nhất về mặt thiết kế là <strong>không lưu công nợ</strong>: số dư luôn suy ra từ bill và thanh toán bằng các hàm thuần được kiểm bằng 248 test, trong đó có các kiểm tra tính chất trên hàng nghìn ca ngẫu nhiên, nên hai bất biến (phần chia cộng đủ tổng bill; tổng số dư cả nhóm bằng 0) được bảo vệ ở cả tầng mã lẫn tầng CSDL.</p>
+
+<h2 id="c12-2">12.2 Hạn chế</h2>
+<ul>
+  <li><strong>Ảnh đại diện</strong> đã cắt khỏi phạm vi; hồ sơ chỉ có tên, số điện thoại và đổi mật khẩu.</li>
+  <li><strong>Chia theo từng món:</strong> hàm tính (<code>itemsToExact</code>) đã có và được test, nhưng form chưa có giao diện nhập món; người dùng nhập số tiền từng người.</li>
+  <li><strong>Nhắc nợ</strong> chỉ soạn sẵn câu để sao chép; việc sao chép cần trang chạy ở ngữ cảnh an toàn (localhost hoặc HTTPS).</li>
+  <li><strong>Chống đoán mật khẩu</strong> đếm trong bộ nhớ tiến trình, không phù hợp khi chạy nhiều tiến trình.</li>
+  <li><strong>Gợi ý tham lam</strong> không bảo đảm số giao dịch nhỏ nhất tuyệt đối, chỉ bảo đảm tối đa n−1.</li>
+  <li>Chỉ chạy local, chỉ dùng VND, một người trả mỗi bill, chưa có ứng dụng di động riêng.</li>
+</ul>
+
+<h2 id="c12-3">12.3 Hướng phát triển</h2>
+<ul>
+  <li>Nhắc nợ tự động qua thông báo hoặc email, nhắc theo hạn.</li>
+  <li>Sinh mã QR cho link mời; OCR hóa đơn để điền sẵn tổng tiền, tên quán, ngày.</li>
+  <li>Quỹ nhóm; bình luận hoặc xác nhận bill ("đúng là tôi tham gia"); nhiều người cùng trả một bill.</li>
+  <li>Triển khai lên máy chủ thật với bộ đếm giới hạn tần suất dùng kho chung (Redis hoặc CSDL).</li>
+</ul>

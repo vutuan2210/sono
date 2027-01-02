@@ -1,0 +1,49 @@
+<h1 id="c1">1. Giới thiệu</h1>
+
+<h2 id="c1-1">1.1 Bối cảnh và bài toán</h2>
+<p>Trong đời sống sinh viên, các khoản chi chung như ăn uống, tiền điện phòng trọ, đi chơi hay tổ chức sự kiện thường do một người trả trước rồi những người còn lại trả lại sau. Việc ghi nhớ và đối soát các khoản nợ bằng tin nhắn hoặc sổ tay dễ sai sót và dễ dẫn đến tranh cãi, nhất là khi một người tham gia nhiều nhóm cùng lúc.</p>
+<p>Đề tài xây dựng <strong>Sổ nợ nhóm</strong>, một ứng dụng web cho phép người dùng tạo nhóm, mời thành viên, nhập bill chi tiêu, chọn người trả và những người tham gia, chia tiền theo nhiều cách, rồi từ các bill và các lần chuyển tiền bù trừ <em>tự động tính</em> ai đang nợ ai và bao nhiêu.</p>
+
+<h2 id="c1-2">1.2 Mục tiêu</h2>
+<ul>
+  <li><strong>G1.</strong> Ghi nhận các bill chung và các khoản thanh toán giữa thành viên.</li>
+  <li><strong>G2.</strong> Tự động tính và luôn hiển thị đúng công nợ: số dư của từng người và gợi ý ai trả ai.</li>
+  <li><strong>G3.</strong> Cho tra cứu lịch sử bill, lịch sử thanh toán và xem thống kê chi tiêu.</li>
+  <li><strong>G4.</strong> Dễ dùng trên điện thoại, phù hợp với sinh viên.</li>
+</ul>
+
+<h2 id="c1-3">1.3 Phạm vi</h2>
+<table class="t">
+  <thead><tr><th style="width:24%">Loại</th><th>Nội dung</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Đã thực hiện</strong></td><td>Toàn bộ chức năng cốt lõi của đề: tài khoản, nhóm và thành viên, bill kèm ảnh hóa đơn, ba kiểu chia, công nợ, thanh toán, lịch sử, thống kê. Thêm hai mục mở rộng: gợi ý tối ưu số giao dịch thanh toán và một người ở nhiều nhóm.</td></tr>
+    <tr><td><strong>Làm một phần</strong></td><td>Nhắc nợ: nút [Nhắc] soạn sẵn câu nhắc để sao chép, chưa gửi thông báo hay email tự động.</td></tr>
+    <tr><td><strong>Chưa thực hiện</strong></td><td>OCR hóa đơn, mã QR mời vào nhóm (đã có link và mã mời), quỹ nhóm, bình luận hoặc xác nhận bill, nhiều người cùng trả một bill, ảnh đại diện, giao diện chia theo từng món (phần tính toán đã có).</td></tr>
+    <tr><td><strong>Ngoài phạm vi</strong></td><td>Thanh toán thật qua ngân hàng hoặc ví điện tử, nhiều loại tiền (chỉ dùng VND), ứng dụng di động native (chỉ làm web responsive), triển khai lên cloud.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c1-4">1.4 Công nghệ sử dụng</h2>
+<p>Đề không bắt buộc công nghệ nhưng yêu cầu có backend xử lý nghiệp vụ. Vì vậy ứng dụng được tổ chức thành các tầng tách bạch (chương 3) để chỉ rõ ranh giới giữa giao diện, API, nghiệp vụ và dữ liệu.</p>
+<table class="t">
+  <thead><tr><th style="width:21%">Lớp</th><th style="width:33%">Lựa chọn</th><th>Lý do</th></tr></thead>
+  <tbody>
+    <tr><td>Framework</td><td>Next.js 16.5 (App Router), React 19, TypeScript chế độ strict</td><td>Một repo chứa cả giao diện lẫn API, phù hợp với một người thực hiện</td></tr>
+    <tr><td>Giao diện</td><td>Tailwind CSS 4, shadcn/ui (Base UI), Recharts</td><td>Component có sẵn, tùy biến theo phong cách "vở ô li"</td></tr>
+    <tr><td>Form và kiểm tra dữ liệu</td><td>react-hook-form, zod</td><td>Một schema zod dùng chung cho client và server</td></tr>
+    <tr><td>CSDL và ORM</td><td>PostgreSQL 16 (Docker Compose), Prisma 6.19</td><td>Ràng buộc CHECK, khóa dòng <code>FOR UPDATE</code>, transaction</td></tr>
+    <tr><td>Xác thực</td><td>Phiên lưu trong CSDL, cookie httpOnly, bcryptjs</td><td>Đăng xuất thu hồi được phiên; không cần biên dịch thư viện native</td></tr>
+    <tr><td>Ảnh hóa đơn</td><td>sharp, lưu ngoài thư mục <code>public/</code></td><td>Re-encode, xóa EXIF, chỉ phục vụ qua API có kiểm quyền</td></tr>
+    <tr><td>Kiểm thử</td><td>Vitest 5 (248 test tự động)</td><td>Test hàm thuần và test service trên CSDL thật</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c1-5">1.5 Kết quả đạt được</h2>
+<div class="tiles">
+  <div class="tile"><div class="v">14</div><div class="l">trang giao diện</div></div>
+  <div class="tile"><div class="v">34</div><div class="l">endpoint API</div></div>
+  <div class="tile"><div class="v">7</div><div class="l">bảng dữ liệu</div></div>
+  <div class="tile"><div class="v">248</div><div class="l">test tự động, đều đạt</div></div>
+</div>
+<p>Mã nguồn gồm khoảng 7.000 dòng TypeScript trong <code>src/</code> (trong đó lớp tính tiền <code>src/domain/</code> chỉ 441 dòng, hoàn toàn là hàm thuần) và khoảng 2.500 dòng test. Bộ dữ liệu mẫu gồm 5 người dùng, 3 nhóm, 15 bill và 7 khoản thanh toán, phủ các trường hợp khó: làm tròn khi chia, người trả không tham gia bill, thanh toán trả dư, thành viên đã rời nhóm, bill và thanh toán đã xóa mềm.</p>
+<div class="callout"><div class="hd">Cách đọc báo cáo</div><div class="bd"><p>Chương 2 phân tích yêu cầu; chương 3 đến 5 trình bày kiến trúc, cơ sở dữ liệu và API; chương 6 giải thích các giải thuật kèm ví dụ tính tay lấy từ đề; chương 7 nói về nhất quán và bảo mật; chương 8 là giao diện; chương 9 là kiểm thử; chương 10 đối chiếu từng yêu cầu của đề với nơi hiện thực và bằng chứng; chương 11 hướng dẫn cài đặt và demo; chương 12 là kết luận.</p></div></div>

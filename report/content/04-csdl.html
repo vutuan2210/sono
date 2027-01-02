@@ -1,0 +1,48 @@
+<h1 id="c4">4. Thiết kế cơ sở dữ liệu</h1>
+
+<h2 id="c4-1">4.1 Mô hình thực thể</h2>
+<p>CSDL gồm bảy bảng. Không có bảng "nợ": số dư suy ra từ <code>Bill</code>, <code>BillShare</code> và <code>Payment</code> (BR4). Lợi ích là không thể xảy ra tình trạng bảng nợ lệch với bill; cái giá là mỗi lần xem phải tính lại, chấp nhận được với quy mô nhóm sinh viên (vài trăm bill).</p>
+<figure>{{svg:erd}}<figcaption>Hình 4.1. Sơ đồ thực thể liên kết. Quan hệ "người tạo nhóm" (User–Group) được lược khỏi hình cho gọn.</figcaption></figure>
+
+<h2 id="c4-2">4.2 Các bảng</h2>
+<table class="t sm">
+  <thead><tr><th style="width:15%">Bảng</th><th>Vai trò và các cột đáng chú ý</th></tr></thead>
+  <tbody>
+    <tr><td><code>User</code></td><td>Tài khoản. <code>email</code> duy nhất và luôn chữ thường; <code>passwordHash</code> là kết quả bcrypt.</td></tr>
+    <tr><td><code>Session</code></td><td>Phiên đăng nhập. Khóa chính là SHA-256 của token; <code>expiresAt</code>, <code>lastSeenAt</code>, <code>userAgent</code>.</td></tr>
+    <tr><td><code>Group</code></td><td>Nhóm. <code>inviteCode</code> duy nhất (8 đến 12 ký tự hoa và số); <code>deletedAt</code> cho xóa mềm.</td></tr>
+    <tr><td><code>GroupMember</code></td><td>Thành viên nhóm, khóa chính (groupId, userId). <code>role</code> là OWNER hoặc MEMBER; <code>leftAt</code> khác rỗng nghĩa là đã rời. Một người rời rồi vào lại dùng lại cùng dòng.</td></tr>
+    <tr><td><code>Bill</code></td><td>Tổng tiền <code>Int</code>, người trả, kiểu chia (EQUAL, EXACT, PERCENT), ngày phát sinh (chỉ ngày), đường dẫn ảnh, <code>deletedAt</code>, <code>version</code>.</td></tr>
+    <tr><td><code>BillShare</code></td><td>Phần chia của từng người trong bill, khóa chính (billId, userId). <code>amount</code> là số tiền; <code>percentBp</code> chỉ có khi chia theo %. Xóa bill thì phần chia xóa theo (cascade).</td></tr>
+    <tr><td><code>Payment</code></td><td>Một lần chuyển tiền từ <code>fromUserId</code> sang <code>toUserId</code>; <code>note</code>, <code>paidAt</code>, <code>deletedAt</code>, <code>version</code>.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-3">4.3 Ràng buộc trong CSDL</h2>
+<p>Tám ràng buộc CHECK và một chỉ mục duy nhất từng phần được viết tay trong migration đầu tiên, vì Prisma không biểu diễn được chúng trong <code>schema.prisma</code>. Chúng là lớp bảo vệ cuối cùng khi mã ứng dụng có lỗi.</p>
+<table class="t sm">
+  <thead><tr><th style="width:31%">Tên</th><th>Điều kiện</th><th style="width:25%">Bảo vệ luật</th></tr></thead>
+  <tbody>
+    <tr><td><code>Bill_total_pos</code></td><td><code>totalAmount &gt; 0</code></td><td>BR1</td></tr>
+    <tr><td><code>BillShare_amount_pos</code></td><td><code>amount &gt; 0</code></td><td>BR9 (không phần chia 0 ₫)</td></tr>
+    <tr><td><code>BillShare_bp_range</code></td><td><code>percentBp</code> rỗng hoặc từ 1 đến 10000</td><td>BR9</td></tr>
+    <tr><td><code>Payment_amount_pos</code></td><td><code>amount &gt; 0</code></td><td>BR6</td></tr>
+    <tr><td><code>Payment_from_ne_to</code></td><td><code>fromUserId &lt;&gt; toUserId</code></td><td>BR6</td></tr>
+    <tr><td><code>GroupMember_left_after_join</code></td><td><code>leftAt</code> rỗng hoặc ≥ <code>joinedAt</code></td><td>Tính hợp lý của lịch sử</td></tr>
+    <tr><td><code>User_email_lower</code></td><td><code>email = lower(email)</code></td><td>Email duy nhất không phân biệt hoa thường</td></tr>
+    <tr><td><code>Group_invite_format</code></td><td><code>inviteCode ~ '^[A-Z0-9]{8,12}$'</code></td><td>Mã mời đúng định dạng</td></tr>
+    <tr><td><code>GroupMember_one_active_owner</code> (partial unique index)</td><td>Duy nhất (groupId) trên các dòng có <code>role = OWNER</code> và <code>leftAt IS NULL</code></td><td>Mỗi nhóm có đúng một trưởng nhóm đang hoạt động</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-4">4.4 Chỉ mục</h2>
+<ul>
+  <li><code>Bill(groupId, occurredAt DESC, createdAt DESC)</code>: danh sách bill của nhóm, mới nhất trước, không cần sắp xếp lại.</li>
+  <li><code>Payment(groupId, paidAt DESC)</code> và các chỉ mục theo <code>fromUserId</code>, <code>toUserId</code>: lịch sử thanh toán và lọc theo người.</li>
+  <li><code>GroupMember(userId)</code>, <code>BillShare(userId)</code>, <code>Bill(payerId)</code>: tổng hợp theo người.</li>
+  <li><code>User(email)</code>, <code>Group(inviteCode)</code> duy nhất: đăng nhập và vào nhóm bằng mã mời.</li>
+</ul>
+<p>Việc xóa mềm nhóm thêm cột <code>Group.deletedAt</code> ở migration thứ hai (<code>group_soft_delete</code>).</p>
+
+<h2 id="c4-5">4.5 Cách tính số dư từ dữ liệu</h2>
+<p>Hàm <code>groupNet</code> đọc các bill và thanh toán <em>chưa xóa</em> của nhóm (kèm phần chia), rồi gọi hàm thuần <code>computeNet</code>. Vì chạy trong transaction đã khóa nhóm khi cần kiểm tra "số dư bằng 0", kết quả không bị bill mới chen vào. Bốn con số đằng sau số dư (đã trả, đã tiêu, đã chuyển, đã nhận) cũng được trả về để giao diện cho người dùng thấy số dư từ đâu ra.</p>

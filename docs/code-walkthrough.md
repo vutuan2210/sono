@@ -279,11 +279,11 @@ Tầng trên chỉ gọi xuống tầng dưới, không bao giờ gọi ngược
 - **Bên trong:**
   - `strict: true`: bắt lỗi kiểu chặt nhất, ví dụ quên trường hợp `null`.
   - `paths: "@/*" → "./src/*"`: viết `@/server/db` thay vì `../../../server/db`.
-  - `exclude: design, storage`: không kiểm code tham khảo trong `design/`.
+  - `exclude: design, storage, report`: không kiểm code tham khảo trong `design/` và script dựng báo cáo trong `report/`.
 
 ### `eslint.config.mjs`
 - **Vai trò:** quy tắc lint (bộ của Next + TypeScript). Lint dò lỗi thường gặp: biến không dùng, hook React dùng sai, ảnh thiếu `alt`…
-- **Bên trong:** `globalIgnores` bỏ qua `.next`, `design/**`, `storage/**`.
+- **Bên trong:** `globalIgnores` bỏ qua `.next`, `design/**`, `report/**`, `storage/**`.
 
 ### `vitest.config.mts`
 - **Vai trò:** cấu hình test.
@@ -858,6 +858,7 @@ Tất cả file trong mục này là *tự viết*.
 
 ### Các mối ghép trong `globals.css` và `button.tsx` (sau rà soát 2027-01-02)
 - **`.sheet` và `sheet-bleed`:** `.sheet` đặt hai biến `--sheet-px`, `--sheet-py`; `sheet-bleed` dùng chính hai biến đó để tràn sát mép tờ giấy (danh sách sổ nợ). Trước đây hai chỗ cùng ghi số 16/32 bằng tay, sửa một chỗ là lệch.
+- **`LONG_NAME` ở `app/page.tsx` (tên nhóm dài, 2027-01-02):** nhãn trên bìa cắt ở 2 dòng (`line-clamp-2`), bìa cố định tỉ lệ 3:4 nên không dài thêm được. Tên nhóm dài hơn 20 ký tự thì ghi đủ tên ngay dưới cuốn vở (`aria-hidden`, vì trình đọc màn hình đã đọc tên đủ ở nhãn bìa; `line-clamp` chỉ cắt về mặt hình). Ngưỡng 20 đo bằng Playwright ở 360 và 1280px với 10 tên thật: mọi tên ≤ 20 ký tự vừa bìa, từ 21 ký tự có thể bị cắt tùy chỗ ngắt từ ("Chuyến đi Vũng Tàu hè", 21 ký tự, bị cắt ở 360px nhưng không ở 1280px). Tên dài nhất được phép là 60 ký tự (`groupNameField`). Câu có thể bị hỏi: "sao không cắt tên ở server?", vì tên là dữ liệu, cắt ở đó mất thông tin; cắt chỉ là chuyện hiển thị nên nằm ở CSS.
 - **`--rise` ở `app/page.tsx`:** độ cuốn vở đầu tiên chồm lên dải xanh. Khoảng đệm trong dải và `margin-top` âm của danh sách đều tính từ biến này.
 - **`PRESS` ở `button.tsx`:** chỉ nút có cạnh dưới 3px (default, outline, destructive, paper) mới lún khi bấm; `ghost`, `secondary`, `link` phẳng nên không nhúc nhích. Cỡ `sm` là 44px, `lg` 48px để không nhỏ hơn cỡ mặc định.
 - **Màu bìa** nằm trong `coverOf`: băm id nhóm, không có đỏ. **Token mới** (`--muc-hover`, `--muc-nhat`, `--do-dam`, `--do-hover`, `--mep-*`) thay cho mã màu viết tay.
@@ -921,6 +922,20 @@ Test của `domain/` (71 test, thêm ở M1; cả dự án có 193 test) đượ
 | `design/ref/21st/money-input/money-input.tsx`, `demo.tsx` | Component nhập tiền (MIT) và file demo | Thiếu file CSS đi kèm nên không chạy được. Sẽ tự viết `VndInput` (M4.2) |
 
 ---
+
+## E2. `report/`: báo cáo PDF (M9.1)
+Không thuộc app; loại khỏi `tsc` và `eslint` (`tsconfig.json`, `eslint.config.mjs`).
+
+| Đường dẫn | Vai trò |
+|---|---|
+| `report/content/NN-*.html` | Nội dung 12 chương, đọc theo thứ tự tên tệp. Có hai macro: `{{svg:tên}}` chèn sơ đồ từ `assets/diagrams`, `{{code:đường/dẫn:a-b}}` chèn nguyên văn dòng a đến b của một tệp mã (để đoạn code trong báo cáo luôn khớp code thật) |
+| `report/content/style.css`, `cover.html` | Giao diện theo mẫu slide của trường (navy, đỏ, Noto Sans) và trang bìa |
+| `report/build/build_report.py` | Ghép nội dung, render A4 bằng Playwright, render hai lượt để điền số trang vào mục lục, thay trang bìa bằng bản không đầu chân trang, gắn bookmark bằng PyMuPDF |
+| `report/build/gen_svg.py`, `diagrams.py` | Sinh sơ đồ use case, kiến trúc, ERD, luồng thanh toán (SVG viết tay) và sơ đồ tuần tự (Mermaid) |
+| `report/build/shots.py`, `examples.ts` | Chụp ảnh màn hình thật; chạy các hàm domain để lấy số liệu ví dụ |
+| `report/assets/` | Phông, logo, ảnh chụp, sơ đồ. Logo và ảnh bìa cắt từ mẫu của trường |
+
+Câu có thể bị hỏi: "Số liệu trong báo cáo lấy ở đâu?" Từ code và kết quả chạy thật (đếm endpoint, ràng buộc, test), không chép từ tài liệu thiết kế. PDF chứa họ tên và MSSV nên không đưa lên dịch vụ ngoài.
 
 ## F. Thư mục chưa có file
 

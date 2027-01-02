@@ -1,0 +1,72 @@
+<h1 id="c10">10. Đối chiếu yêu cầu của đề</h1>
+<p>Bảng dưới đối chiếu từng mục trong đề với nơi hiện thực và cách kiểm chứng. "Test" chỉ tệp test tự động trong <code>tests/</code>; "UI" chỉ màn hình có thể mở để xem.</p>
+
+<h2 id="c10-1">10.1 Yêu cầu chức năng chính</h2>
+<table class="t sm">
+  <thead><tr><th style="width:28%">Yêu cầu của đề</th><th style="width:9%">Trạng thái</th><th>Hiện thực</th><th style="width:22%">Bằng chứng</th></tr></thead>
+  <tbody>
+    <tr><td>Quản lý tài khoản (đăng ký, đăng nhập, đăng xuất, cập nhật hồ sơ)</td><td>Đủ</td><td><code>auth.service</code>, trang login, register, profile</td><td>test schemas auth, password, rate-limit</td></tr>
+    <tr><td>Tạo và quản lý nhóm; thêm, xóa thành viên</td><td>Đủ</td><td><code>group.service</code>, <code>membership.service</code>; mời bằng link hoặc mã; xóa thành viên khi số dư 0</td><td>test membership (7)</td></tr>
+    <tr><td>Phân quyền trưởng nhóm</td><td>Đủ</td><td>Vai trò OWNER, chỉ mục duy nhất từng phần, chuyển quyền</td><td>test membership; ràng buộc CSDL</td></tr>
+    <tr><td>Tạo bill và upload ảnh hóa đơn</td><td>Đủ</td><td><code>bill.service</code>, <code>receipt.service</code>, sharp</td><td>test bill (15), receipt (9), image (8)</td></tr>
+    <tr><td>Chọn người trả và người tham gia</td><td>Đủ</td><td>Người trả có thể không tham gia (trả hộ)</td><td>test split, bill.service</td></tr>
+    <tr><td>Chia đều hoặc chia theo số tiền tùy chỉnh</td><td>Đủ</td><td><code>splitEqual</code>, <code>splitExact</code>; thêm chia theo %</td><td>split.test (27)</td></tr>
+    <tr><td>Tính ai nợ ai, nợ bao nhiêu</td><td>Đủ</td><td><code>computeNet</code>, <code>simplifyDebts</code>, <code>pairwiseForBill</code></td><td>balance, settle test</td></tr>
+    <tr><td>Ghi nhận giao dịch thanh toán</td><td>Đủ</td><td><code>payment.service</code>; cập nhật ngay; xác nhận khi trả dư</td><td>test payment (14)</td></tr>
+    <tr><td>Lịch sử bill, lịch sử thanh toán, thống kê</td><td>Đủ</td><td>Danh sách phân trang, chi tiết, trang thống kê</td><td>test stats (10 + 11)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c10-2">10.2 Yêu cầu kỹ thuật</h2>
+<table class="t sm">
+  <thead><tr><th style="width:28%">Yêu cầu của đề</th><th>Hiện thực</th><th style="width:24%">Xem</th></tr></thead>
+  <tbody>
+    <tr><td>Thiết kế CSDL phù hợp</td><td>7 bảng, khóa chính và khóa ngoại, 8 CHECK, 1 chỉ mục duy nhất từng phần, chỉ mục phục vụ truy vấn chính, không lưu dư thừa công nợ</td><td>Chương 4</td></tr>
+    <tr><td>Xây dựng backend xử lý nghiệp vụ</td><td>Tầng service tách khỏi giao diện; 34 endpoint; lớp tính tiền thuần</td><td>Chương 3, 5, 6</td></tr>
+    <tr><td>Giao diện trực quan, dễ thao tác</td><td>14 trang, ưu tiên điện thoại, thao tác chính tối đa 3 bước</td><td>Chương 8</td></tr>
+    <tr><td>Xác thực và phân quyền cơ bản</td><td>Phiên cookie httpOnly, bcrypt, ba vai trò, kiểm quyền ở service</td><td>Mục 3.2, 3.3, chương 7</td></tr>
+    <tr><td>Nhất quán khi cập nhật bill và thanh toán</td><td>Transaction, <code>lockGroup</code>, <code>version</code>, CHECK, assert bất biến</td><td>Mục 3.4</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c10-3">10.3 Use case và màn hình</h2>
+<table class="t sm">
+  <thead><tr><th style="width:30%">Mục của đề</th><th>Hiện thực</th></tr></thead>
+  <tbody>
+    <tr><td>UC1 Tạo nhóm</td><td><code>POST /groups</code>; mời bằng link hoặc mã mời ở trang nhóm</td></tr>
+    <tr><td>UC2 Tạo bill</td><td><code>POST /groups/:gid/bills</code>; lưu bill và phần chia trong một transaction, công nợ tự tính lại</td></tr>
+    <tr><td>UC3 Xem công nợ nhóm</td><td><code>GET /groups/:gid/balances</code>: số dư từng người và "ai nợ ai, bao nhiêu"</td></tr>
+    <tr><td>UC4 Thanh toán công nợ</td><td><code>POST /groups/:gid/payments</code>; số dư cập nhật ngay</td></tr>
+    <tr><td>UC5 Xem thống kê</td><td><code>GET /groups/:gid/stats</code> (theo tháng, theo thành viên); <code>GET /me/summary</code> (theo nhóm, trên trang chủ)</td></tr>
+    <tr><td>5.1 Đăng nhập, đăng ký</td><td>Đủ; đăng nhập bằng email (số điện thoại chỉ là thông tin hồ sơ)</td></tr>
+    <tr><td>5.2 Trang chủ</td><td>Đủ: danh sách nhóm, công nợ nổi bật, bill mới nhất</td></tr>
+    <tr><td>5.3 Chi tiết nhóm</td><td>Đủ: tên, thành viên, tổng chi tiêu, bill gần đây, công nợ hiện tại</td></tr>
+    <tr><td>5.4 Tạo bill</td><td>Đủ các trường; kiểu chia: đều, số tiền, phần trăm</td></tr>
+    <tr><td>5.5 Công nợ</td><td>Đủ: A nợ B bao nhiêu, số dư ròng, nút trả</td></tr>
+    <tr><td>5.6 Lịch sử thanh toán</td><td>Đủ: ngày, số tiền, người trả, người nhận</td></tr>
+    <tr><td>5.7 Thống kê</td><td>Đủ: biểu đồ theo tháng, người trả nhiều nhất, người còn nợ nhiều nhất</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c10-4">10.4 Ví dụ trong đề</h2>
+<table class="t sm">
+  <thead><tr><th style="width:32%">Ví dụ của đề</th><th>Kết quả của hệ thống</th><th style="width:22%">Test</th></tr></thead>
+  <tbody>
+    <tr><td>300.000 chia đều A, B, C; A trả</td><td>Mỗi người 100.000; B→A và C→A mỗi khoản 100.000</td><td><code>split</code>, <code>balance</code></td></tr>
+    <tr><td>250.000 chia 80k / 70k / 100k; A trả</td><td>B→A 70.000; C→A 100.000; A không nợ ai</td><td><code>split</code>, <code>settle</code></td></tr>
+    <tr><td>B chuyển A 50.000</td><td>Khoản B nợ A giảm đúng 50.000; bill gốc không đổi; lịch sử được giữ</td><td><code>balance</code>, <code>settle</code></td></tr>
+    <tr><td>B nợ A 50k, C nợ A 30k, A nợ D 20k</td><td>B→A 50k; C→A 10k; C→D 20k, A không còn là trung gian</td><td><code>settle</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="c10-5">10.5 Chức năng mở rộng trong đề</h2>
+<table class="t sm">
+  <thead><tr><th style="width:32%">Mở rộng</th><th style="width:16%">Trạng thái</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+    <tr><td>Gợi ý tối ưu thanh toán</td><td>Đã làm</td><td>Tham lam trên số dư ròng (mục 6.4)</td></tr>
+    <tr><td>Đa nhóm</td><td>Đã làm</td><td>Một người ở nhiều nhóm; mỗi nhóm một sổ riêng</td></tr>
+    <tr><td>Nhắc nhở công nợ</td><td>Một phần</td><td>Nút [Nhắc] soạn sẵn câu nhắc để sao chép; chưa gửi thông báo tự động, chưa nhắc theo hạn</td></tr>
+    <tr><td>QR hoặc link chia sẻ</td><td>Một phần</td><td>Có link và mã mời vào nhóm; chưa sinh mã QR</td></tr>
+    <tr><td>OCR hóa đơn; quỹ nhóm; bình luận hoặc xác nhận bill</td><td>Chưa làm</td><td>Hướng phát triển (mục 12.2)</td></tr>
+  </tbody>
+</table>

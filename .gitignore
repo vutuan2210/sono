@@ -43,3 +43,12 @@ next-env.d.ts
 # local
 !.env.example
 /storage/
+
+# Báo cáo: file sinh ra và file tạm (PDF có họ tên, MSSV)
+report/*.pdf
+report/build/*.pdf
+report/build/pg_*.png
+report/build/s?.png
+report/build/report.html
+report/build/cover.html
+report/build/.tooldir

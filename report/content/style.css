@@ -1,0 +1,100 @@
+/* Phong cách lấy từ mẫu slide của trường: navy #003366, đỏ #C8102E / #C02034, chữ #111, font Noto Sans. Khổ A4 dọc. */
+:root { --navy:#003366; --red:#C8102E; --rule:#C02034; --ink:#111; --pale:#EAF0F7; --pink:#FDECEF; --grey:#5A6B7D; --line:#CBD5E1; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'Noto Sans', sans-serif; font-size: 10pt; line-height: 1.5; color: var(--ink); }
+p { margin: 0 0 2.6mm; }
+a { color: inherit; text-decoration: none; }
+strong, b { font-weight: 700; }
+em { font-style: normal; color: var(--navy); font-weight: 700; }
+code { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 0.92em; background: #F1F4F8; padding: 0 1mm; border-radius: 1mm; }
+
+/* ---- tiêu đề ---- */
+h1 { position: relative; break-before: page; margin: 0 0 9mm; background: var(--navy); color: #fff; font-weight: 800; font-size: 17pt; line-height: 1.25; padding: 3.2mm 5mm; break-after: avoid; }
+h1::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3.4mm; height: 1mm; background: var(--rule); }
+h1.plain { break-before: auto; }
+h2 { margin: 7mm 0 3mm; color: var(--navy); font-weight: 800; font-size: 13pt; line-height: 1.3; padding-left: 3.2mm; border-left: 1.6mm solid var(--red); break-after: avoid; }
+h3 { margin: 5mm 0 2mm; color: var(--navy); font-weight: 700; font-size: 10.8pt; break-after: avoid; }
+.mk { font-size: 1px; color: #fff; }
+
+/* ---- danh sách ---- */
+ul { list-style: none; margin: 0 0 3mm; padding: 0; }
+ul > li { position: relative; padding-left: 5mm; margin-bottom: 1.4mm; }
+ul > li::before { content: ''; position: absolute; left: 0.8mm; top: 2.3mm; width: 1.7mm; height: 1.7mm; border-radius: 50%; background: var(--red); }
+ol.n { margin: 0 0 3mm; padding-left: 6mm; }
+ol.n > li { margin-bottom: 1.4mm; padding-left: 1mm; }
+ol.n > li::marker { color: var(--red); font-weight: 700; }
+
+/* ---- bảng: chỉ có vạch trên, dưới và vạch mảnh giữa các dòng ---- */
+table.t { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 8.8pt; line-height: 1.38; }
+table.t thead { display: table-header-group; }
+table.t th { text-align: left; font-weight: 800; color: var(--navy); padding: 1.8mm 2mm; border-top: 1.2pt solid var(--navy); border-bottom: 1pt solid var(--navy); vertical-align: bottom; }
+table.t td { padding: 1.5mm 2mm; border-bottom: 0.4pt solid var(--line); vertical-align: top; }
+table.t tr { break-inside: avoid; }
+table.t tbody tr:last-child td { border-bottom: 1.2pt solid var(--navy); }
+table.t td.num, table.t th.num { text-align: right; white-space: nowrap; }
+table.t td.c, table.t th.c { text-align: center; }
+table.t code { font-size: 0.95em; }
+table.sm { font-size: 8.2pt; }
+.cap { font-size: 8.6pt; color: var(--grey); margin: -1.5mm 0 4mm; text-align: center; }
+table.t + .cap { margin-top: -2.5mm; }
+.tcap { font-size: 8.8pt; color: var(--navy); font-weight: 700; margin: 4mm 0 -1mm; break-after: avoid; }
+
+/* ---- hộp thông tin (đầu navy, thân xanh nhạt) ---- */
+.callout { margin: 3.5mm 0 4mm; border-radius: 2.4mm; overflow: hidden; break-inside: avoid; }
+.callout .hd { background: var(--navy); color: #fff; font-weight: 800; font-size: 10pt; padding: 1.8mm 4.5mm; }
+.callout .bd { background: var(--pale); padding: 2.8mm 4.5mm 2.2mm; font-size: 9.6pt; }
+.callout .bd p:last-child, .callout .bd ul:last-child { margin-bottom: 0; }
+.callout.warn .hd { background: var(--red); }
+.callout.warn .bd { background: var(--pink); }
+
+/* ---- số liệu nổi bật ---- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 4mm; }
+.tile { border-top: 1.2pt solid var(--navy); border-bottom: 1.2pt solid var(--navy); padding: 2.4mm 2mm; text-align: center; break-inside: avoid; }
+.tile .v { font-size: 20pt; font-weight: 800; color: var(--red); line-height: 1.1; }
+.tile .l { font-size: 8.4pt; color: var(--navy); font-weight: 700; margin-top: 1mm; }
+
+/* ---- mã nguồn ---- */
+pre.code { margin: 3mm 0 4mm; padding: 2.6mm 3.4mm; background: #F5F7FA; border-left: 1.2mm solid var(--rule); font-family: Consolas, 'Cascadia Mono', monospace; font-size: 7.7pt; line-height: 1.42; white-space: pre-wrap; word-break: break-word; break-inside: avoid; }
+pre.code code { background: none; padding: 0; font-size: inherit; }
+.srcref { font-size: 8.2pt; color: var(--grey); margin: 3mm 0 -2.4mm; break-after: avoid; }
+
+/* ---- hình ---- */
+figure { margin: 4mm 0; text-align: center; break-inside: avoid; }
+figure svg { width: 100%; height: auto; max-height: 190mm; }
+figure.narrow svg { width: 72%; max-height: 165mm; }
+p:has(+ figure), p:has(+ .shots), p:has(+ .wide) { break-after: avoid; }
+figcaption { font-size: 8.6pt; color: var(--grey); margin-top: 1.8mm; }
+.shots { display: flex; justify-content: center; gap: 4mm; margin: 4mm 0 3mm; break-inside: avoid; }
+.shots figure { margin: 0; flex: 0 0 auto; }
+.shots img { display: block; width: 52mm; height: 108mm; object-fit: cover; object-position: top; border: 0.5mm solid var(--navy); border-radius: 3mm; }
+.shots figcaption { width: 52mm; margin-left: auto; margin-right: auto; }
+.wide img { width: 100%; max-height: 112mm; object-fit: cover; object-position: top; border: 0.5mm solid var(--navy); border-radius: 2mm; }
+.stepn { display: inline-block; min-width: 5.4mm; height: 5.4mm; line-height: 5.4mm; text-align: center; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; font-size: 8.6pt; margin-right: 1.6mm; }
+
+/* ---- mục lục ---- */
+ol.toc { list-style: none; margin: 0; padding: 0; }
+ol.toc li { padding: 0; margin: 0; }
+ol.toc li::before { display: none; }
+ol.toc li a { display: flex; align-items: baseline; gap: 1.5mm; }
+ol.toc li.l1 { margin-top: 3.2mm; font-weight: 800; color: var(--navy); font-size: 10.4pt; }
+ol.toc li.l2 { padding-left: 6mm; font-size: 9.4pt; margin-top: 0.6mm; }
+ol.toc .d { flex: 1; border-bottom: 0.5pt dotted #8A97A6; transform: translateY(-1mm); }
+ol.toc .n { min-width: 7mm; text-align: right; font-variant-numeric: tabular-nums; }
+.toc-page { break-after: page; }
+
+/* ---- bìa ---- */
+.cover-ph { height: 1mm; break-after: page; }
+.cover { position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fff; font-family: 'Noto Sans', sans-serif; }
+.cover .logo { position: absolute; left: 17mm; top: 15mm; width: 96mm; }
+.cover .dots { position: absolute; right: -42mm; bottom: -20mm; width: 148mm; }
+.cover .slogan { position: absolute; left: 17mm; bottom: 17mm; width: 62mm; }
+.cover .kind { position: absolute; left: 17mm; top: 72mm; font-size: 12pt; font-weight: 700; color: var(--navy); letter-spacing: 0.4mm; }
+.cover h1.cv { position: absolute; left: 17mm; right: 17mm; top: 82mm; margin: 0; padding: 0; background: none; color: var(--red); font-weight: 800; font-size: 25pt; line-height: 1.22; break-before: auto; text-transform: uppercase; }
+.cover h1.cv::after { display: none; }
+.cover .sub { position: absolute; left: 17mm; right: 17mm; top: 137mm; font-size: 13pt; color: var(--navy); font-weight: 700; line-height: 1.4; }
+.cover .rule { position: absolute; left: 17mm; top: 156mm; width: 34mm; height: 1.2mm; background: var(--rule); }
+.cover .info { position: absolute; left: 17mm; top: 166mm; width: 108mm; font-size: 11pt; line-height: 1.5; }
+.cover .info dt { color: var(--navy); font-weight: 700; font-size: 9.2pt; margin-top: 3.2mm; text-transform: uppercase; letter-spacing: 0.2mm; }
+.cover .info dd { margin: 0; color: var(--red); font-weight: 400; font-size: 12.4pt; }
+.cover .info dd b { font-weight: 800; }

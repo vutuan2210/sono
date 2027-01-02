@@ -1,0 +1,57 @@
+<h1 id="c3">3. Thiết kế hệ thống</h1>
+
+<h2 id="c3-1">3.1 Kiến trúc phân tầng</h2>
+<p>Đề yêu cầu "xây dựng backend xử lý nghiệp vụ". Ứng dụng vì vậy được chia tầng rõ ràng, mỗi tầng chỉ gọi tầng bên dưới nó (hình 3.1).</p>
+<figure>{{svg:architecture}}<figcaption>Hình 3.1. Kiến trúc phân tầng: giao diện, route handler, service, domain thuần, Prisma và PostgreSQL.</figcaption></figure>
+<table class="t">
+  <thead><tr><th style="width:22%">Tầng</th><th style="width:28%">Vị trí</th><th>Trách nhiệm</th></tr></thead>
+  <tbody>
+    <tr><td>Giao diện</td><td><code>src/app</code>, <code>src/components</code></td><td>14 trang và các component; server component đọc dữ liệu bằng cách gọi service trực tiếp, client component gọi API khi ghi.</td></tr>
+    <tr><td>Route handler</td><td><code>src/app/api</code></td><td>34 endpoint: kiểm tra Origin, parse JSON bằng zod <code>.strict()</code>, gọi service, đổi lỗi nghiệp vụ thành mã HTTP.</td></tr>
+    <tr><td>Service</td><td><code>src/server/services</code></td><td>Kiểm quyền ngay dòng đầu, nghiệp vụ, transaction và khóa nhóm. Gồm 9 service: <code>auth</code>, <code>group</code>, <code>membership</code>, <code>bill</code>, <code>payment</code>, <code>balance</code>, <code>stats</code>, <code>receipt</code>, <code>access</code>.</td></tr>
+    <tr><td>Domain</td><td><code>src/domain</code></td><td>Hàm thuần: chia tiền, tính số dư, gợi ý thanh toán. Không import Prisma, Next hay React, nên test được mà không cần CSDL.</td></tr>
+    <tr><td>Dữ liệu</td><td><code>prisma/</code></td><td>Schema, migration (có CHECK và partial unique index viết tay), seed.</td></tr>
+  </tbody>
+</table>
+<div class="callout"><div class="hd">Năm nguyên tắc thiết kế</div><div class="bd"><ul>
+  <li><strong>Một đường ghi duy nhất:</strong> mọi thao tác ghi đều qua <code>/api/*</code>, không dùng server action; kiểm tra dữ liệu và kiểm quyền được viết một lần.</li>
+  <li><strong>Kiểm quyền ở service,</strong> không dựa vào middleware. Tệp <code>proxy.ts</code> chỉ chuyển người chưa có cookie về trang đăng nhập cho đỡ render thừa.</li>
+  <li><strong>Không có bảng nợ.</strong> Số dư luôn tính từ bill và thanh toán (BR4), nên không thể lệch.</li>
+  <li><strong>Tiền là số nguyên VND</strong> ở mọi tầng; phần trăm lưu bằng basis point (1% = 100 bp).</li>
+  <li><strong>Xóa mềm</strong> (<code>deletedAt</code>, <code>leftAt</code>) để giữ lịch sử; mọi truy vấn lọc bản ghi đã xóa.</li>
+</ul></div></div>
+
+<h2 id="c3-2">3.2 Xác thực</h2>
+<ul>
+  <li>Phiên tự viết, <strong>lưu trong CSDL</strong> (bảng <code>Session</code>). Token ngẫu nhiên 32 byte nằm trong cookie <code>sid</code>; CSDL chỉ giữ giá trị băm SHA-256 của token, nên lộ CSDL không lộ phiên.</li>
+  <li>Cookie <code>httpOnly</code> (JavaScript không đọc được, chống ăn cắp phiên qua XSS), <code>SameSite=Lax</code>, hạn 7 ngày. Mỗi lần đăng nhập tạo phiên mới (chống session fixation); đăng xuất xóa dòng phiên; đổi mật khẩu xóa mọi phiên khác.</li>
+  <li>Mật khẩu băm bằng <strong>bcryptjs</strong> (cost 12), dài 8 đến 72 ký tự. Khi email không tồn tại, hệ thống vẫn băm một mật khẩu giả để thời gian phản hồi không lộ email nào đã đăng ký.</li>
+  <li>Chống đoán mật khẩu: tối đa 5 lần sai mỗi 15 phút cho mỗi email; lần sai thứ năm trả 429 và trong lúc bị khóa thì mật khẩu đúng cũng bị từ chối.</li>
+</ul>
+
+<h2 id="c3-3">3.3 Phân quyền</h2>
+<p>Mỗi hàm service gọi một helper trong <code>access.ts</code> ở dòng đầu tiên. Bill và thanh toán được tải theo id, và <code>groupId</code> lấy từ <em>chính bản ghi</em>, không lấy từ URL, nên không thể dùng id của nhóm mình để chạm vào bill nhóm khác.</p>
+<table class="t sm">
+  <thead><tr><th style="width:36%">Thao tác</th><th class="c" style="width:13%">Thành viên</th><th class="c" style="width:17%">Người tạo bản ghi</th><th class="c" style="width:14%">Trưởng nhóm</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+    <tr><td>Xem bill, thanh toán, sổ nợ, thống kê</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td>Người ngoài nhóm: 404</td></tr>
+    <tr><td>Tạo bill</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td></td></tr>
+    <tr><td>Sửa, xóa bill</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td>Người khác: 403</td></tr>
+    <tr><td>Tạo thanh toán</td><td class="c">nếu là người trả hoặc nhận</td><td class="c">–</td><td class="c">✓</td><td></td></tr>
+    <tr><td>Sửa thanh toán</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td></td></tr>
+    <tr><td>Xóa thanh toán</td><td class="c">người nhận ✓</td><td class="c">✓</td><td class="c">✓</td><td>Người nhận xóa được khoản ghi nhầm</td></tr>
+    <tr><td>Đổi tên nhóm, đổi mã mời, xóa thành viên, chuyển quyền, xóa nhóm</td><td class="c">✗</td><td class="c">–</td><td class="c">✓</td><td></td></tr>
+    <tr><td>Rời nhóm</td><td class="c">✓ (số dư 0)</td><td class="c">–</td><td class="c">phải chuyển quyền trước</td><td></td></tr>
+  </tbody>
+</table>
+
+<h2 id="c3-4">3.4 Nhất quán dữ liệu</h2>
+<p>Đề đặt yêu cầu "bảo đảm tính nhất quán khi cập nhật bill và thanh toán". Hệ thống dùng bốn lớp bảo vệ độc lập:</p>
+<ol class="n">
+  <li><strong>Transaction và khóa nhóm.</strong> Mọi thao tác làm đổi số dư chạy trong <code>prisma.$transaction</code> và gọi <code>lockGroup</code> đầu tiên (<code>SELECT … FOR UPDATE</code> trên dòng Group). Hai thao tác cùng nhóm xếp hàng nhau; phép kiểm tra và phép ghi không bị xen vào giữa. Ví dụ: kiểm "số dư bằng 0" rồi mới cho rời nhóm, không có bill nào chen vào giữa.</li>
+  <li><strong>Khóa lạc quan bằng <code>version</code>.</strong> Bill và thanh toán có cột <code>version</code>; PUT gửi kèm version đã đọc. Nếu đã có người sửa trước, server trả 409 <code>STALE_VERSION</code> và người dùng được báo tải lại thay vì ghi đè lặng lẽ.</li>
+  <li><strong>Bất biến được kiểm lại bằng mã.</strong> Mỗi lần tính luôn assert Σ phần chia = tổng bill và Σ số dư = 0. Nếu vi phạm (dữ liệu hỏng) thì trả 500 chứ không che giấu.</li>
+  <li><strong>Ràng buộc trong CSDL</strong> (chương 4): dù mã có lỗi, CSDL vẫn từ chối số tiền không dương, tự chuyển cho chính mình, hai trưởng nhóm cùng lúc.</li>
+</ol>
+<p>Hình 3.2 là luồng tạo bill, từ request đến commit. Lỗi ở bất kỳ bước nào đều rollback toàn bộ (BR7).</p>
+<figure class="narrow">{{svg:seq_bill}}<figcaption>Hình 3.2. Biểu đồ tuần tự: tạo bill.</figcaption></figure>

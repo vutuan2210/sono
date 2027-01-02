@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Tài liệu thiết kế và code tham khảo (21st.dev), không thuộc app.
     "design/**",
+    "report/**",
     "storage/**",
   ]),
 ]);

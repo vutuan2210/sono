@@ -1,0 +1,69 @@
+<h1 id="c5">5. Thiết kế API</h1>
+
+<h2 id="c5-1">5.1 Quy ước chung</h2>
+<table class="t sm">
+  <thead><tr><th style="width:20%">Mục</th><th>Quy ước</th></tr></thead>
+  <tbody>
+    <tr><td>Đường dẫn</td><td><code>/api</code>; request và response là JSON (riêng tải ảnh dùng <code>multipart/form-data</code>).</td></tr>
+    <tr><td>Xác thực</td><td>Cookie <code>sid</code>; thiếu hoặc hết hạn trả 401.</td></tr>
+    <tr><td>Chống CSRF</td><td>Mọi POST, PUT, PATCH, DELETE kiểm header <code>Origin</code> khớp <code>Host</code>, nếu không trả 403 <code>BAD_ORIGIN</code>; thêm <code>SameSite=Lax</code> ở cookie.</td></tr>
+    <tr><td>Tiền</td><td>Số nguyên VND từ 1 đến 1.000.000.000; không bao giờ là số thực hay chuỗi.</td></tr>
+    <tr><td>Ngày</td><td>ISO 8601; ngày phát sinh bill dạng <code>YYYY-MM-DD</code>; tháng thống kê dạng <code>YYYY-MM</code>.</td></tr>
+    <tr><td>Lỗi</td><td><code>{ "error": { "code", "message", "fields"? } }</code>; thông báo bằng tiếng Việt, <code>fields</code> chỉ ra ô nhập sai.</td></tr>
+    <tr><td>Cảnh báo</td><td>Thao tác vẫn thành công nhưng có <code>warnings</code>, ví dụ <code>OVERPAYMENT</code>.</td></tr>
+    <tr><td>Phân trang</td><td><code>?page=1&amp;pageSize=20</code> (tối đa 100).</td></tr>
+    <tr><td>Sửa đồng thời</td><td>Body của PUT có <code>version</code>; lệch thì 409 <code>STALE_VERSION</code>.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c5-2">5.2 Danh sách endpoint</h2>
+<p>Ký hiệu quyền: <strong>U</strong> đã đăng nhập; <strong>M</strong> thành viên nhóm; <strong>O</strong> trưởng nhóm; <strong>C/O</strong> người tạo bản ghi hoặc trưởng nhóm.</p>
+<table class="t sm">
+  <thead><tr><th style="width:11%">Nhóm</th><th style="width:45%">Phương thức và đường dẫn</th><th style="width:9%">Quyền</th><th>Chức năng</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="7"><strong>Tài khoản</strong></td><td>POST <code>/auth/register</code></td><td>Khách</td><td>Đăng ký</td></tr>
+    <tr><td>POST <code>/auth/login</code></td><td>Khách</td><td>Đăng nhập</td></tr>
+    <tr><td>POST <code>/auth/logout</code></td><td>U</td><td>Đăng xuất</td></tr>
+    <tr><td>GET <code>/auth/me</code></td><td>U</td><td>Thông tin người dùng hiện tại</td></tr>
+    <tr><td>PATCH <code>/me</code></td><td>U</td><td>Sửa tên, số điện thoại</td></tr>
+    <tr><td>POST <code>/me/password</code></td><td>U</td><td>Đổi mật khẩu</td></tr>
+    <tr><td>GET <code>/me/summary</code></td><td>U</td><td>Trang chủ: nhóm, công nợ nổi bật, bill mới</td></tr>
+    <tr><td rowspan="11"><strong>Nhóm, thành viên</strong></td><td>GET, POST <code>/groups</code></td><td>U</td><td>Danh sách, tạo nhóm</td></tr>
+    <tr><td>GET, PATCH, DELETE <code>/groups/:gid</code></td><td>M, O, O</td><td>Xem, đổi tên, xóa mềm nhóm</td></tr>
+    <tr><td>POST <code>/groups/:gid/invite-code</code></td><td>O</td><td>Đổi mã mời</td></tr>
+    <tr><td>GET <code>/invites/:code</code></td><td>U</td><td>Xem trước nhóm theo mã</td></tr>
+    <tr><td>POST <code>/invites/:code/join</code></td><td>U</td><td>Vào nhóm</td></tr>
+    <tr><td>GET <code>/groups/:gid/members</code></td><td>M</td><td>Danh sách thành viên</td></tr>
+    <tr><td>DELETE <code>/groups/:gid/members/:uid</code></td><td>O</td><td>Xóa thành viên</td></tr>
+    <tr><td>POST <code>/groups/:gid/leave</code></td><td>M</td><td>Rời nhóm</td></tr>
+    <tr><td>POST <code>/groups/:gid/transfer-ownership</code></td><td>O</td><td>Chuyển quyền trưởng nhóm</td></tr>
+    <tr><td>GET <code>/groups/:gid/balances</code></td><td>M</td><td>Số dư và gợi ý thanh toán</td></tr>
+    <tr><td>GET <code>/groups/:gid/stats</code></td><td>M</td><td>Thống kê theo tháng, theo người</td></tr>
+    <tr><td rowspan="5"><strong>Bill</strong></td><td>GET, POST <code>/groups/:gid/bills</code></td><td>M</td><td>Danh sách (phân trang, lọc ngày), tạo bill</td></tr>
+    <tr><td>GET <code>/bills/:bid</code></td><td>M</td><td>Chi tiết bill kèm phần chia và nợ theo cặp</td></tr>
+    <tr><td>PUT, DELETE <code>/bills/:bid</code></td><td>C/O</td><td>Sửa (có <code>version</code>), xóa mềm</td></tr>
+    <tr><td>POST, DELETE <code>/bills/:bid/receipt</code></td><td>C/O</td><td>Đính kèm, gỡ ảnh hóa đơn</td></tr>
+    <tr><td>GET <code>/bills/:bid/receipt</code></td><td>M</td><td>Xem ảnh hóa đơn (có kiểm quyền)</td></tr>
+    <tr><td rowspan="3"><strong>Thanh toán</strong></td><td>GET, POST <code>/groups/:gid/payments</code></td><td>M</td><td>Lịch sử, ghi nhận thanh toán</td></tr>
+    <tr><td>GET, PUT <code>/payments/:pid</code></td><td>M, C/O</td><td>Xem, sửa thanh toán</td></tr>
+    <tr><td>DELETE <code>/payments/:pid</code></td><td>C/O, người nhận</td><td>Xóa mềm</td></tr>
+  </tbody>
+</table>
+<p>Tổng cộng 34 cặp phương thức và đường dẫn. Mỗi nhóm endpoint có tệp <code>.http</code> tương ứng trong thư mục <code>http/</code> (<code>auth</code>, <code>groups</code>, <code>bills</code>, <code>payments</code>, <code>stats</code>) để gọi thử trực tiếp từ trình soạn thảo.</p>
+
+<h2 id="c5-3">5.3 Mã lỗi</h2>
+<table class="t sm">
+  <thead><tr><th style="width:11%">HTTP</th><th>Mã và ý nghĩa</th></tr></thead>
+  <tbody>
+    <tr><td>400</td><td><code>VALIDATION_ERROR</code>: body sai schema, hoặc có khóa lạ (ví dụ <code>createdById</code>).</td></tr>
+    <tr><td>401</td><td><code>UNAUTHENTICATED</code>, <code>INVALID_CREDENTIALS</code>.</td></tr>
+    <tr><td>403</td><td><code>FORBIDDEN</code> (là thành viên nhưng không đủ quyền), <code>BAD_ORIGIN</code>.</td></tr>
+    <tr><td>404</td><td><code>NOT_FOUND</code>: không tồn tại, <em>hoặc người gọi không phải thành viên</em>.</td></tr>
+    <tr><td>409</td><td>Xung đột trạng thái: <code>EMAIL_TAKEN</code>, <code>BALANCE_NOT_ZERO</code>, <code>OWNER_MUST_TRANSFER</code>, <code>BILL_LOCKED_INACTIVE_MEMBER</code>, <code>PAYMENT_LOCKED_INACTIVE_MEMBER</code>, <code>OVERPAYMENT_NOT_CONFIRMED</code>, <code>ALREADY_DELETED</code>, <code>STALE_VERSION</code>.</td></tr>
+    <tr><td>413, 415</td><td><code>FILE_TOO_LARGE</code> (ảnh quá 5 MB); <code>UNSUPPORTED_TYPE</code> (sai định dạng ảnh).</td></tr>
+    <tr><td>422</td><td>Sai nghiệp vụ: <code>SHARE_SUM_MISMATCH</code>, <code>PERCENT_SUM_NOT_100</code>, <code>TOTAL_LESS_THAN_PARTICIPANTS</code>, <code>INVALID_AMOUNT</code>, <code>NO_PARTICIPANTS</code>, <code>DUPLICATE_PARTICIPANT</code>, <code>ZERO_SHARE</code>, <code>NOT_ACTIVE_MEMBER</code>, <code>SELF_PAYMENT</code>, <code>WRONG_PASSWORD</code>, <code>CANNOT_REMOVE_OWNER</code>.</td></tr>
+    <tr><td>429</td><td><code>RATE_LIMITED</code>: đăng nhập, đổi mật khẩu hoặc đoán mã mời sai quá nhiều lần; có header <code>Retry-After</code>.</td></tr>
+    <tr><td>500</td><td><code>INTERNAL</code>: chỉ khi dữ liệu hỏng (<code>BALANCE_MISMATCH</code>); người dùng không sửa được bằng cách nhập lại nên không trả 422.</td></tr>
+  </tbody>
+</table>
+<p>Thứ tự kiểm tra khi sửa hoặc xóa một bản ghi là cố định: 404 (không thấy hoặc không phải thành viên) → 403 (không đủ quyền) → 409 đã xóa → 409 version cũ → 409 bị khóa vì có người đã rời → 422 dữ liệu sai. Thứ tự này tránh rò rỉ thông tin: người ngoài nhóm luôn chỉ thấy 404.</p>

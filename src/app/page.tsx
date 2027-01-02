@@ -14,6 +14,9 @@ import { formatVnd } from "@/lib/format-vnd";
 import { requirePageUser } from "@/server/services/access";
 import { getMySummary } from "@/server/services/stats.service";
 
+/** Tên dài hơn số ký tự này thì có thể bị cắt trên bìa (2 dòng, bìa hẹp nhất khoảng 150px), nên ghi đủ tên dưới cuốn vở. */
+const LONG_NAME = 20;
+
 export default function Home() {
   return (
     <AppShell>
@@ -52,6 +55,12 @@ async function GroupsContent() {
                   }
                 />
                 <span className="mt-9 block text-caption text-chi-nhat">
+                  {/* Tên trên bìa chỉ hiện 2 dòng. Tên dài thì ghi đủ ở đây; aria-hidden vì trình đọc màn hình đã đọc tên đủ ở nhãn bìa (line-clamp chỉ cắt về mặt hình). */}
+                  {g.name.length > LONG_NAME ? (
+                    <span className="mb-1 block font-medium break-words text-chi" aria-hidden="true">
+                      {g.name}
+                    </span>
+                  ) : null}
                   {g.memberCount} người{g.role === "OWNER" ? ", bạn là trưởng nhóm" : ""}
                   <span className="block">
                     Bạn đã tiêu <span className="num">{formatVnd(g.mySpent)}</span>

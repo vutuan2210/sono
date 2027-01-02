@@ -1,0 +1,47 @@
+<h1 id="c8">8. Giao diện</h1>
+<p>Giao diện theo phong cách "vở ô li": mỗi nhóm là một cuốn vở, nền giấy kẻ ô, chữ viết tay cho số dư. Ưu tiên điện thoại (từ 360 px) rồi mở rộng cho tablet và máy tính. Hình dưới đây là ảnh chụp thật từ ứng dụng chạy trên dữ liệu mẫu, không phải bản phác thảo.</p>
+
+<h2 id="c8-1">8.1 Đăng ký, đăng nhập và trang chủ (mục 5.1 và 5.2 của đề)</h2>
+<div class="shots">
+  <figure><img src="../assets/shots/m_login.png" alt=""><figcaption>Đăng nhập</figcaption></figure>
+  <figure><img src="../assets/shots/m_register.png" alt=""><figcaption>Đăng ký</figcaption></figure>
+  <figure><img src="../assets/shots/m_home.png" alt=""><figcaption>Trang chủ: mỗi nhóm là một cuốn vở, số dư của bạn ở nhãn bìa</figcaption></figure>
+</div>
+<p>Trang chủ liệt kê các nhóm của người dùng, công nợ nổi bật (tối đa 5 khoản lớn nhất, từ gợi ý tham lam) và 10 bill mới nhất. Đề cho phép đăng nhập bằng email hoặc số điện thoại; hệ thống chọn email, còn số điện thoại là thông tin hồ sơ tùy chọn.</p>
+
+<h2 id="c8-2">8.2 Chi tiết nhóm và công nợ (mục 5.3 và 5.5)</h2>
+<div class="wide"><figure><img src="../assets/shots/d_group.png" alt=""><figcaption>Hình 8.1. Màn hình nhóm "Phòng 302" trên desktop: tổng chi tiêu, thành viên, sổ nợ và gợi ý "Để cả nhóm hết nợ".</figcaption></figure></div>
+<div class="shots">
+  <figure><img src="../assets/shots/m_group_sono.png" alt=""><figcaption>Sổ nợ (góc nhìn của An, đang được nợ): số dư và gợi ý thanh toán, có nút [Nhắc] cho từng người còn nợ</figcaption></figure>
+  <figure><img src="../assets/shots/m_group_bill.png" alt=""><figcaption>Tab bill: danh sách bill, phần của tôi trên mỗi bill</figcaption></figure>
+  <figure><img src="../assets/shots/m_404.png" alt=""><figcaption>Người ngoài nhóm chỉ thấy "không tìm thấy"</figcaption></figure>
+</div>
+<p>Số dư có dấu và chữ ("được nợ" hoặc "nợ") chứ không chỉ màu, để người mù màu vẫn đọc được. Người đang nợ thì mỗi khoản phải trả có nút [Trả], mở form ghi thanh toán đã điền sẵn; người đang được nợ thì mỗi khoản có nút [Nhắc], sao chép câu nhắc soạn sẵn để dán vào Zalo.</p>
+
+<h2 id="c8-3">8.3 Tạo bill và chi tiết bill (mục 5.4)</h2>
+<div class="shots">
+  <figure><img src="../assets/shots/m_bill_new.png" alt=""><figcaption>Tạo bill: tên, số tiền, ngày, ảnh hóa đơn, người trả, người tham gia, kiểu chia</figcaption></figure>
+  <figure><img src="../assets/shots/m_bill_detail.png" alt=""><figcaption>Chi tiết bill "trả hộ": An trả 90.000 nhưng không tham gia, nên không có phần của An</figcaption></figure>
+</div>
+<p>Khi chọn kiểu chia, form tính trước phần của từng người ngay trên trình duyệt bằng cùng công thức với server (tệp <code>lib/bill-draft.ts</code>), nhưng kết quả cuối cùng luôn do server tính lại và kiểm tra. Chi tiết bill hiển thị phần chia của từng người và nợ theo cặp của riêng bill đó.</p>
+
+<h2 id="c8-4">8.4 Lịch sử thanh toán (mục 5.6)</h2>
+<div class="shots">
+  <figure><img src="../assets/shots/m_payments.png" alt=""><figcaption>Lịch sử: ngày, người chuyển, người nhận, số tiền, ghi chú</figcaption></figure>
+  <figure><img src="../assets/shots/m_payment_form.png" alt=""><figcaption>Form ghi nhận thanh toán</figcaption></figure>
+  <figure><img src="../assets/shots/m_payment_overpay.png" alt=""><figcaption>Trả dư: hỏi xác nhận trước khi lưu, chưa xác nhận thì không ghi gì</figcaption></figure>
+</div>
+
+<h2 id="c8-5">8.5 Thống kê (mục 5.7)</h2>
+<div class="shots">
+  <figure><img src="../assets/shots/m_stats.png" alt=""><figcaption>Thống kê trên điện thoại</figcaption></figure>
+</div>
+<div class="wide"><figure><img src="../assets/shots/d_stats.png" alt=""><figcaption>Hình 8.2. Thống kê trên desktop: biểu đồ cột theo tháng, thành viên trả nhiều nhất, người còn nợ nhiều nhất, đã trả và đã tiêu của từng người.</figcaption></figure></div>
+<p>Cột biểu đồ có độ cao tỷ lệ đúng với giá trị (đã đo trong trình duyệt ở ba độ rộng 360, 768 và 1280 px). Thống kê chỉ cộng bill, không cộng thanh toán (BR14), vì chuyển tiền giữa các thành viên không phải chi tiêu mới.</p>
+
+<h2 id="c8-6">8.6 Kiểm tra giao diện</h2>
+<ul>
+  <li>Mỗi trang được mở thật trên trình duyệt ở ba độ rộng 360, 768, 1280 px (bằng script Playwright chạy tay trong lúc phát triển, không thuộc bộ test tự động); kiểm không có thanh cuộn ngang và không có lỗi console.</li>
+  <li>Các tệp giao diện chính được rà bằng công cụ kiểm tra mã giao diện của 21st.dev: 0 lỗi; còn 1 cảnh báo về <code>pointer-events</code> của nút bị vô hiệu hóa (<code>button.tsx</code>), đã xem xét và giữ nguyên.</li>
+  <li>Tên nhóm dài (tối đa 60 ký tự) không bị cắt trên nhãn cuốn vở: tên quá 20 ký tự được in thêm dưới bìa.</li>
+</ul>

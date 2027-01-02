@@ -1,0 +1,19 @@
+<h1 id="c7">7. Bảo mật và tính nhất quán</h1>
+<p>Chương này tổng hợp các biện pháp đã nêu ở các chương trước theo từng mối đe dọa, và chỉ ra mỗi biện pháp nằm ở đâu.</p>
+<table class="t sm">
+  <thead><tr><th style="width:22%">Mối đe dọa</th><th>Biện pháp</th><th style="width:24%">Vị trí</th></tr></thead>
+  <tbody>
+    <tr><td>Lộ mật khẩu</td><td>Băm bcrypt (cost 12); không lưu mật khẩu thô; mật khẩu dài 8 đến 72 ký tự.</td><td><code>server/auth/password.ts</code></td></tr>
+    <tr><td>Đoán mật khẩu</td><td>5 lần sai mỗi 15 phút cho mỗi email, sau đó 429. Băm giả khi email không tồn tại để không lộ email nào đã đăng ký.</td><td><code>server/auth/rate-limit.ts</code></td></tr>
+    <tr><td>Đoán mã mời</td><td>Tối đa 10 mã sai mỗi 15 phút cho mỗi người dùng; mã đúng không bị tính.</td><td><code>rate-limit.ts</code></td></tr>
+    <tr><td>Đánh cắp phiên</td><td>Cookie httpOnly, SameSite=Lax; CSDL chỉ giữ SHA-256 của token; đăng xuất và đổi mật khẩu thu hồi phiên.</td><td><code>server/auth/session.ts</code></td></tr>
+    <tr><td>CSRF</td><td>Kiểm <code>Origin</code> khớp <code>Host</code> ở mọi thao tác ghi, cộng SameSite=Lax. Tham số <code>next</code> sau đăng nhập chỉ nhận đường dẫn nội bộ (chống chuyển hướng ra ngoài).</td><td><code>server/http.ts</code>, <code>lib/safe-next.ts</code></td></tr>
+    <tr><td>Truy cập trái quyền</td><td>Kiểm quyền ở dòng đầu mỗi service; <code>groupId</code> lấy từ bản ghi; người ngoài nhóm nhận 404.</td><td><code>services/access.ts</code></td></tr>
+    <tr><td>Gán trường tùy ý (mass assignment)</td><td>zod <code>.strict()</code>: khóa lạ bị từ chối 400; <code>createdById</code> chỉ lấy từ phiên.</td><td><code>src/schemas</code></td></tr>
+    <tr><td>Tệp tải lên độc hại</td><td>Kiểm magic bytes (jpeg, png, webp), tối đa 5 MB, giới hạn số điểm ảnh; sharp re-encode sang webp và xóa EXIF; tên tệp là UUID; lưu ngoài <code>public/</code>, chỉ phục vụ qua API có kiểm quyền, kèm <code>nosniff</code> và CSP <code>default-src 'none'</code>.</td><td><code>server/storage</code>, <code>receipt.service.ts</code></td></tr>
+    <tr><td>Hai người ghi cùng lúc</td><td>Transaction và <code>lockGroup</code>; kiểm <code>version</code> khi sửa (409 nếu lệch).</td><td>các service ghi</td></tr>
+    <tr><td>Dữ liệu sai lọt qua mã</td><td>Tám ràng buộc CHECK và chỉ mục duy nhất từng phần trong CSDL.</td><td>migration <code>init</code></td></tr>
+    <tr><td>Lộ lỗi nội bộ</td><td>Mọi lỗi đi qua một hàm đổi thành mã HTTP; lỗi lạ trả 500 chung chung, chi tiết chỉ ghi log.</td><td><code>server/http.ts</code></td></tr>
+  </tbody>
+</table>
+<div class="callout"><div class="hd">Giới hạn đã biết</div><div class="bd"><p>Bộ đếm chống đoán mật khẩu nằm trong bộ nhớ tiến trình, nên mất khi khởi động lại và không dùng chung giữa nhiều tiến trình; điều này chấp nhận được cho chạy local một tiến trình. Các lỗ hổng mà <code>npm audit</code> báo (6 mục) nằm trong công cụ dòng lệnh của Prisma, chỉ chạy lúc phát triển và không có trong server đang chạy.</p></div></div>

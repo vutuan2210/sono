@@ -1,0 +1,75 @@
+<h1 id="c2">2. Phân tích yêu cầu</h1>
+
+<h2 id="c2-1">2.1 Tác nhân và phân quyền</h2>
+<table class="t">
+  <thead><tr><th style="width:19%">Vai trò</th><th style="width:31%">Mô tả</th><th>Quyền chính</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Khách</strong></td><td>Chưa đăng nhập</td><td>Đăng ký, đăng nhập. Mở link mời thì được đưa tới trang đăng nhập.</td></tr>
+    <tr><td><strong>Người dùng</strong></td><td>Đã đăng nhập</td><td>Sửa hồ sơ, đổi mật khẩu, tạo nhóm, vào nhóm bằng link hoặc mã mời, xem các nhóm của mình.</td></tr>
+    <tr><td><strong>Thành viên nhóm</strong></td><td>Người dùng đang ở trong nhóm</td><td>Xem mọi dữ liệu của nhóm, tạo bill, tạo thanh toán mà mình là người trả hoặc người nhận, sửa hoặc xóa bill và thanh toán do mình tạo.</td></tr>
+    <tr><td><strong>Trưởng nhóm</strong></td><td>Người tạo nhóm hoặc người được chuyển quyền</td><td>Mọi quyền của thành viên, thêm: đổi tên nhóm, đổi mã mời, xóa thành viên, chuyển quyền, xóa nhóm, sửa hoặc xóa mọi bill và thanh toán trong nhóm.</td></tr>
+  </tbody>
+</table>
+<p>Người không ở trong nhóm không xem được bất kỳ dữ liệu nào của nhóm đó; hệ thống trả <code>404</code> thay vì <code>403</code> để không lộ việc nhóm có tồn tại.</p>
+
+<h2 id="c2-2">2.2 Yêu cầu chức năng</h2>
+<table class="t sm">
+  <thead><tr><th style="width:19%">Nhóm</th><th>Yêu cầu</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Tài khoản (FR-A)</strong></td><td>Đăng ký bằng email, mật khẩu, tên hiển thị (số điện thoại tùy chọn); đăng nhập, đăng xuất; cập nhật hồ sơ và đổi mật khẩu; email là duy nhất.</td></tr>
+    <tr><td><strong>Nhóm (FR-G)</strong></td><td>Tạo nhóm (người tạo là trưởng nhóm); đổi tên; mời bằng link hoặc mã mời (chỉ người đã có tài khoản); xem thành viên; trưởng nhóm xóa thành viên chỉ khi số dư của họ bằng 0 (xóa mềm, giữ lịch sử); một người ở nhiều nhóm.</td></tr>
+    <tr><td><strong>Bill (FR-B)</strong></td><td>Tạo bill: tên, mô tả, ngày, tổng tiền (VND nguyên dương), người trả, người tham gia, kiểu chia; đính kèm ảnh hóa đơn; ba kiểu chia (đều, theo số tiền, theo %); người trả có thể không tham gia (trả hộ); sửa, xóa mềm bill (người tạo hoặc trưởng nhóm); xem danh sách và chi tiết.</td></tr>
+    <tr><td><strong>Công nợ, thanh toán (FR-D)</strong></td><td>Hiển thị số dư ròng từng người; hiển thị "ai nợ ai, bao nhiêu" dưới dạng gợi ý tham lam; ghi nhận "X đã trả Y số tiền Z" và công nợ cập nhật ngay; sửa, xóa thanh toán; xem lịch sử thanh toán; thanh toán không bao giờ làm đổi hay xóa bill gốc.</td></tr>
+    <tr><td><strong>Thống kê (FR-S)</strong></td><td>Tổng chi tiêu nhóm (chỉ cộng bill); chi tiêu theo tháng; người trả nhiều nhất, người còn nợ nhiều nhất; đã trả và đã tiêu theo từng thành viên, lọc theo tháng; tổng chi của bản thân trong từng nhóm; trang chủ có danh sách nhóm, công nợ nổi bật, bill mới nhất.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c2-3">2.3 Sơ đồ use case</h2>
+<p>Năm use case UC1 đến UC5 là năm nhóm chức năng mà đề yêu cầu. Hình 2.1 nhóm thêm các thao tác con theo từng use case.</p>
+<figure>{{svg:usecase}}<figcaption>Hình 2.1. Sơ đồ use case: bốn tác nhân (Khách, Người dùng, Thành viên, Trưởng nhóm) và năm use case chính.</figcaption></figure>
+
+<h2 id="c2-4">2.4 Yêu cầu phi chức năng</h2>
+<table class="t sm">
+  <thead><tr><th style="width:18%">Yêu cầu</th><th>Nội dung</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Dùng được</strong></td><td>Ưu tiên điện thoại (từ 360 px), có bố cục cho tablet và desktop; giao diện tiếng Việt; thao tác chính (thêm bill, ghi nhận trả tiền) tối đa 3 bước.</td></tr>
+    <tr><td><strong>Truy cập</strong></td><td>Độ tương phản đạt mức AA; dùng được bằng bàn phím; nợ và được nợ không chỉ phân biệt bằng màu.</td></tr>
+    <tr><td><strong>Bảo mật</strong></td><td>Mật khẩu băm; phiên bằng cookie httpOnly; mọi API kiểm quyền ở phía server; dữ liệu vào được kiểm bằng schema; ảnh giới hạn loại và dung lượng.</td></tr>
+    <tr><td><strong>Nhất quán</strong></td><td>Transaction khi ghi bill; ràng buộc CHECK trong CSDL; unit test cho phần tính nợ, kiểm tra hai bất biến BR2 và BR3.</td></tr>
+    <tr><td><strong>Triển khai</strong></td><td>Chạy local; PostgreSQL bằng Docker Compose; ảnh lưu trên ổ đĩa; có script tạo dữ liệu mẫu.</td></tr>
+    <tr><td><strong>Bảo trì</strong></td><td>Tầng nghiệp vụ (service) tách khỏi giao diện và route; mã TypeScript.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c2-5">2.5 Quy tắc nghiệp vụ</h2>
+<p>Các quy tắc dưới đây là hợp đồng giữa yêu cầu và mã nguồn. Cột cuối chỉ nơi hiện thực (thư mục <code>src/</code>). BR8 đến BR14 được rút ra trong lúc thiết kế, khi gặp các trường hợp biên mà đề chưa nói rõ.</p>
+<table class="t sm">
+  <thead><tr><th style="width:7%">Mã</th><th>Quy tắc</th><th style="width:24%">Nơi hiện thực</th></tr></thead>
+  <tbody>
+    <tr><td>BR1</td><td>Tiền là số nguyên VND, không có số lẻ.</td><td><code>domain/money.ts</code>; cột <code>Int</code></td></tr>
+    <tr><td>BR2</td><td>Với mọi bill, tổng phần chia của mọi người bằng tổng tiền bill.</td><td><code>domain/split.ts</code>, <code>balance.ts</code></td></tr>
+    <tr><td>BR3</td><td>net(u) = Σ bill u trả − Σ phần u chịu + Σ tiền u chuyển đi − Σ tiền u nhận; tổng net cả nhóm luôn bằng 0.</td><td><code>domain/balance.ts</code></td></tr>
+    <tr><td>BR4</td><td>Công nợ không lưu thành bảng; luôn tính từ bill và thanh toán.</td><td><code>balance.service.ts</code></td></tr>
+    <tr><td>BR5</td><td>Người trả, người tham gia, người chuyển, người nhận đều phải đang là thành viên.</td><td><code>bill.service.ts</code>, <code>payment.service.ts</code></td></tr>
+    <tr><td>BR6</td><td>Thanh toán có số tiền lớn hơn 0 và người chuyển khác người nhận.</td><td>CHECK trong CSDL và zod</td></tr>
+    <tr><td>BR7</td><td>Ghi bill cùng các phần chia trong một transaction: lưu hết hoặc không lưu gì.</td><td><code>bill.service.ts</code></td></tr>
+    <tr><td>BR8</td><td>Bill hoặc thanh toán có dính thành viên đã rời nhóm chỉ được sửa tên, mô tả, ngày, ảnh; không đổi số tiền, không xóa (để người đã rời giữ số dư 0).</td><td>các service</td></tr>
+    <tr><td>BR9</td><td>Không có phần chia 0 ₫: chia đều cần tổng ≥ số người; chia theo % thì không ai được 0%.</td><td><code>domain/split.ts</code></td></tr>
+    <tr><td>BR10</td><td>Phần dư khi làm tròn cộng cho người trả trước (nếu có tham gia), sau đó theo userId tăng dần; người nợ không gánh phần làm tròn.</td><td><code>domain/money.ts</code> (<code>priorityOrder</code>)</td></tr>
+    <tr><td>BR11</td><td>Hai người cùng sửa một bản ghi: người lưu sau nhận 409 "dữ liệu đã thay đổi, hãy tải lại" (kiểm <code>version</code>).</td><td>các service</td></tr>
+    <tr><td>BR12</td><td>Khi sửa bill, BR5 chỉ áp cho người trả và người tham gia mới thêm vào.</td><td><code>bill.service.ts</code></td></tr>
+    <tr><td>BR13</td><td>Thành viên đã rời, vào lại bằng mã mời, được kích hoạt lại với vai trò thành viên thường.</td><td><code>group.service.ts</code></td></tr>
+    <tr><td>BR14</td><td>Thống kê chi tiêu chỉ cộng bill, không cộng các lần thanh toán.</td><td><code>stats.service.ts</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="c2-6">2.6 Các quyết định nghiệp vụ đáng chú ý</h2>
+<p>Đề để ngỏ một số điểm. Các điểm sau đã được chọn và áp dụng nhất quán trong mã nguồn.</p>
+<ul>
+  <li><strong>Thanh toán có hiệu lực ngay</strong>, không chờ người nhận xác nhận. Đổi lại, người nhận được quyền xóa khoản ghi nhầm.</li>
+  <li><strong>Trả dư</strong> (chuyển nhiều hơn số đang nợ) được phép, nhưng form phải hỏi lại "Bạn vẫn muốn ghi nhận?". Chưa xác nhận thì server từ chối và không ghi gì; chiều nợ sau đó đảo lại.</li>
+  <li><strong>"Ai nợ ai"</strong> hiển thị bằng gợi ý tham lam trên số dư ròng (ít giao dịch nhất có thể, tối đa n−1). Màn chi tiết bill vẫn hiện nợ theo cặp của riêng bill đó.</li>
+  <li><strong>Rời nhóm, xóa thành viên, xóa nhóm</strong> chỉ khi số dư liên quan bằng 0. Trưởng nhóm phải chuyển quyền trước khi rời; ở một mình thì dùng "Xóa nhóm" (xóa mềm).</li>
+  <li><strong>Chia theo món</strong> được quy về số tiền từng người, lưu như kiểu "theo số tiền", nên không cần thêm bảng.</li>
+  <li><strong>Nút [Nhắc]</strong> soạn sẵn một câu nhắc để sao chép, không gửi thông báo tự động.</li>
+</ul>

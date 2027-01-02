@@ -1,0 +1,66 @@
+<h1 id="c6">6. Các giải thuật tính toán</h1>
+<p>Toàn bộ phần tính tiền nằm trong <code>src/domain</code> dưới dạng hàm thuần (441 dòng): cùng đầu vào luôn cho cùng đầu ra, không đọc CSDL, không có tác dụng phụ. Nhờ vậy mọi con số trong chương này được kiểm bằng test tự động, và mọi ví dụ bên dưới là kết quả chạy thật của các hàm đó.</p>
+
+<h2 id="c6-1">6.1 Ký hiệu</h2>
+<p>Bill có tổng tiền <em>T</em>, người trả <em>P</em>, tập người tham gia <em>S</em> (n = |S|). Người trả có thể thuộc S hoặc không (trả hộ). Phần chia của người u là <em>s(u)</em>, với Σ s(u) = T (BR2).</p>
+
+<h2 id="c6-2">6.2 Ba kiểu chia</h2>
+<h3>Chia đều (<code>splitEqual</code>)</h3>
+<p>Mỗi người nhận <code>base = ⌊T/n⌋</code>, còn lại <code>r = T − base·n</code> đồng. Mỗi người trong <em>r</em> người đầu theo thứ tự ưu tiên nhận thêm 1 ₫. Thứ tự ưu tiên (BR10): người trả đứng đầu nếu có tham gia, rồi các người khác theo userId tăng dần. Nhờ đó kết quả cố định và người nợ không gánh phần làm tròn.</p>
+<div class="tcap">Ví dụ làm tròn (test <code>split.test.ts</code>)</div>
+<table class="t sm">
+  <thead><tr><th>Đầu vào</th><th>Kết quả</th><th>Giải thích</th></tr></thead>
+  <tbody>
+    <tr><td>100.000 chia A, B, C; B trả</td><td>A 33.333; <strong>B 33.334</strong>; C 33.333</td><td>Dư 1 ₫ thuộc người trả B</td></tr>
+    <tr><td>100.000 chia A, B, C; D trả hộ (D không tham gia)</td><td><strong>A 33.334</strong>; B 33.333; C 33.333</td><td>Người trả không tham gia, dư theo userId tăng dần</td></tr>
+  </tbody>
+</table>
+
+<h3>Chia theo số tiền (<code>splitExact</code>)</h3>
+<p>Dùng nguyên số tiền nhập cho từng người; mỗi phần phải ≥ 1 và tổng phải bằng T, nếu không trả <code>SHARE_SUM_MISMATCH</code>. Chia theo món được giao diện quy về kiểu này: mỗi món chia đều cho những người được tick (phần dư ưu tiên người trả), rồi cộng dồn theo từng người (hàm <code>itemsToExact</code>).</p>
+
+<h3>Chia theo phần trăm (<code>splitPercent</code>)</h3>
+<p>Phần trăm lưu bằng basis point (1% = 100 bp) để tránh số thực; tổng phải đúng 10.000 và không ai được 0. Dùng phương pháp <strong>phần dư lớn nhất</strong>: mỗi người nhận <code>⌊T·bp/10000⌋</code>; số đồng còn lại phát mỗi người 1 ₫, cho những người có phần lẻ lớn nhất, hòa thì theo thứ tự ưu tiên. Tích lớn nhất T·bp ≤ 10<sup>13</sup> nhỏ hơn 2<sup>53</sup> nên số nguyên của JavaScript tính chính xác.</p>
+<div class="tcap">Ví dụ làm tròn theo phần trăm</div>
+<table class="t sm">
+  <thead><tr><th>Đầu vào</th><th>Kết quả</th><th>Giải thích</th></tr></thead>
+  <tbody>
+    <tr><td>125.000; C 33,33%, D 33,33%, E 33,34%; E trả</td><td>C 41.663; D 41.662; E 41.675</td><td>Phần lẻ của C và D bằng nhau, C đứng trước theo userId nên nhận 1 ₫ dư; tổng 125.000</td></tr>
+    <tr><td>100.000; 33,33% / 33,33% / 33,34%</td><td>33.330 / 33.330 / 33.340</td><td>Chia hết, không còn dư</td></tr>
+  </tbody>
+</table>
+{{code:src/domain/split.ts:71-85}}
+<p class="cap" style="margin-top:-1.5mm">Đoạn lõi của <code>splitPercent</code>: bước 1 lấy phần nguyên, bước 2 phát số đồng dư cho phần lẻ lớn nhất.</p>
+
+<h2 id="c6-3">6.3 Số dư ròng và công nợ</h2>
+<p>Số dư của người u được tính từ bill và thanh toán chưa xóa:</p>
+<div class="callout"><div class="hd">Công thức số dư (BR3)</div><div class="bd"><p style="text-align:center;font-size:11pt;margin:0"><strong>net(u) = Σ bill u trả − Σ phần u chịu + Σ tiền u đã chuyển đi − Σ tiền u đã nhận</strong></p><p style="margin-top:2mm">net &gt; 0: người khác đang nợ u; net &lt; 0: u đang nợ người khác; tổng net của cả nhóm luôn bằng 0.</p></div></div>
+{{code:src/domain/balance.ts:21-46}}
+<p class="cap" style="margin-top:-1.5mm">Hàm <code>computeNet</code>. Mỗi bill kiểm lại Σ phần chia = tổng bill; cuối cùng assert tổng net bằng 0.</p>
+
+<h3>Ví dụ 1: chia đều (đề, mục III.1)</h3>
+<p>Bill 300.000, A trả, A, B, C tham gia. Mỗi người chịu 100.000. Net: A = +300.000 − 100.000 = <strong>+200.000</strong>; B = −100.000; C = −100.000. Nợ theo cặp: B→A 100.000, C→A 100.000. A thực chất "ứng trước" 200.000 cho người khác và không nợ chính mình. <em>Test:</em> <code>balance.test.ts</code> "ví dụ 1".</p>
+<h3>Ví dụ 2: chia không đều (đề, mục III.2)</h3>
+<p>Bill 250.000, A trả; A 80.000, B 70.000, C 100.000. Net: A = +250.000 − 80.000 = <strong>+170.000</strong>; B = −70.000; C = −100.000. Vậy B→A 70.000, C→A 100.000 và A không nợ ai trong bill. <em>Test:</em> <code>settle.test.ts</code> "ví dụ 2 trong đề".</p>
+<h3>Ví dụ 3: ghi nhận thanh toán (đề, mục III.3)</h3>
+<p>Tiếp ví dụ 1, B chuyển A 50.000. Payment cộng 50.000 cho B (người chuyển) và trừ 50.000 của A (người nhận): net A = <strong>+150.000</strong>; B = −50.000; C = −100.000. Khoản B nợ A giảm đúng 50.000; bill gốc không đổi, chỉ số dư đổi; lịch sử thanh toán giữ lại. <em>Test:</em> <code>balance.test.ts</code> "ví dụ 3", <code>settle.test.ts</code> "ví dụ 3 trong đề".</p>
+
+<h2 id="c6-4">6.4 Gợi ý thanh toán tối giản (tham lam)</h2>
+<p>Từ số dư ròng, hệ thống gợi ý tập giao dịch nhỏ để cả nhóm hết nợ (<code>simplifyDebts</code>): lấy con nợ lớn nhất ghép với chủ nợ lớn nhất, chuyển <code>min(nợ, có)</code>, lặp lại. Mỗi bước đưa ít nhất một người về 0 nên có tối đa (số người còn dư − 1) giao dịch. Thuật toán không tạo nợ vòng và không để ai vừa nhận vừa trả; số bằng nhau được phá hòa theo userId nên cùng dữ liệu luôn ra cùng kết quả.</p>
+{{code:src/domain/settle.ts:25-37}}
+<div class="tcap">Ví dụ tối giản (đề, phần mở rộng I.1)</div>
+<p>Đề cho: B nợ A 50k, C nợ A 30k, A nợ D 20k (ba giao dịch, A làm trung gian). Số dư ròng: A = +50 + 30 − 20 = <strong>+60k</strong>; B = −50k; C = −30k; D = +20k. Tham lam cho: B→A 50k; C→A 10k; C→D 20k, vẫn ba giao dịch nhưng A không còn là trung gian và tổng số tiền chuyển giảm từ 100k xuống 80k. <em>Test:</em> <code>settle.test.ts</code> "ví dụ trong đề".</p>
+<table class="t sm">
+  <thead><tr><th>Người</th><th class="num">Số dư</th><th>Theo nợ từng cặp</th><th>Sau tối giản</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td class="num">+60.000</td><td>nhận 50k, 30k; trả 20k</td><td>nhận 50k, 10k</td></tr>
+    <tr><td>B</td><td class="num">−50.000</td><td>trả 50k cho A</td><td>trả 50k cho A</td></tr>
+    <tr><td>C</td><td class="num">−30.000</td><td>trả 30k cho A</td><td>trả 10k cho A, 20k cho D</td></tr>
+    <tr><td>D</td><td class="num">+20.000</td><td>nhận 20k từ A</td><td>nhận 20k từ C</td></tr>
+  </tbody>
+</table>
+<p>Tham lam không bảo đảm số giao dịch nhỏ nhất tuyệt đối (bài toán đó là NP-khó), nhưng bảo đảm tối đa n−1 giao dịch, đủ tốt với nhóm sinh viên và chạy trong O(n log n).</p>
+
+<h2 id="c6-5">6.5 Trả dư</h2>
+<p>Khi người chuyển nhập số tiền lớn hơn số mình đang nợ (<code>amount &gt; max(0, −net trước khi chuyển)</code>), server trả 409 <code>OVERPAYMENT_NOT_CONFIRMED</code> kèm số đang nợ và <em>không ghi gì</em>. Form hiển thị "Bạn vẫn muốn ghi nhận?". Nếu người dùng chọn "Vẫn ghi nhận", client gửi lại với <code>confirmOverpayment: true</code>, khoản thanh toán được ghi kèm cảnh báo <code>OVERPAYMENT</code>, và chiều nợ đảo lại: người nhận bây giờ nợ lại phần dư. Luồng này được kiểm trong cùng transaction đã khóa nhóm nên không bị bill khác chen vào.</p>
+<figure>{{svg:flow_payment}}<figcaption>Hình 6.1. Luồng ghi nhận thanh toán, gồm bước xác nhận trả dư.</figcaption></figure>
