@@ -813,10 +813,56 @@ Chi tiết code, ví dụ tính tay nằm ở `business-logic.md` **mục 3F**. 
 
 | File | Vai trò | Nguồn gốc | Bên trong | Vì sao | Câu có thể bị hỏi |
 |---|---|---|---|---|---|
-| `src/app/not-found.tsx` | Trang 404 chung (URL không khớp route nào, hoặc trang gọi `notFound()`) | Tự viết, theo `node_modules/next/dist/docs/app/api-reference/file-conventions/not-found.md`; kiểu dáng lấy của `(auth)/layout.tsx` | Component server thuần: tiêu đề, một câu giải thích, nút "Về trang chủ" | **Không đọc cookie hay phiên**, nên người xem không phải thành viên và người xem nhóm không tồn tại nhận đúng một trang giống hệt nhau (không lộ nhóm có tồn tại). Lời nhắn nhắc cả "không có quyền" | "Vì sao HTTP status của trang nhóm người ngoài là 200?" Xem `business-logic.md` 3C.6b: Next đã bắt đầu stream trước khi `notFound()` chạy. API cùng trường hợp trả 404 thật |
+| `src/app/not-found.tsx` | Trang 404 chung (URL không khớp route nào, hoặc trang gọi `notFound()`) | Tự viết, theo `node_modules/next/dist/docs/app/api-reference/file-conventions/not-found.md`; kiểu dáng dùng chung `MessageScreen` (C9) | Component server thuần: tiêu đề, một câu giải thích, nút "Về trang chủ" | **Không đọc cookie hay phiên**, nên người xem không phải thành viên và người xem nhóm không tồn tại nhận đúng một trang giống hệt nhau (không lộ nhóm có tồn tại). Lời nhắn nhắc cả "không có quyền" | "Vì sao HTTP status của trang nhóm người ngoài là 200?" Xem `business-logic.md` 3C.6b: Next đã bắt đầu stream trước khi `notFound()` chạy. API cùng trường hợp trả 404 thật |
 | `src/app/error.tsx` | Hàng rào lỗi runtime cho mọi trang | Tự viết, theo `.../file-conventions/error.md` | Client component. Next 16.5 truyền `{ error, retry }` (bản cũ là `reset`). Nút "Thử lại" gọi `retry()`; chỉ hiện `error.digest` | **Không hiện `error.message`**: lỗi có thể chứa chi tiết nội bộ. Đã thử ném lỗi có chữ `SECRET-INTERNAL-DETAIL` và kiểm chữ đó không lên màn hình | "Mã lỗi để làm gì?" Đối chiếu với dòng log của server |
-| `src/app/global-error.tsx` | Lưới an toàn cuối: lỗi ở chính layout gốc | Tự viết, theo mục "Global Error" trong `error.md` | Tự có `<html>` và `<body>` (bắt buộc, vì nó thay layout gốc), import `globals.css`, dùng `<a>` thường thay `next/link` | Khi layout gốc hỏng thì bộ định tuyến có thể cũng hỏng. **Chưa từng được kích hoạt trong test** (khó ép layout gốc lỗi); chỉ đã qua typecheck, lint, build và `21st check` | "Khác `error.tsx` chỗ nào?" `error.tsx` nằm DƯỚI layout gốc nên không bắt được lỗi của nó |
+| `src/app/global-error.tsx` | Lưới an toàn cuối: lỗi ở chính layout gốc | Tự viết, theo mục "Global Error" trong `error.md` | Tự có `<html>` và `<body>` (bắt buộc, vì nó thay layout gốc), import `globals.css`, dùng `<a>` thường thay `next/link` | Khi layout gốc hỏng thì bộ định tuyến có thể cũng hỏng. Đã thử bằng cách tạm ném lỗi trong layout gốc: trang hiện đúng và nút "Thử lại" dựng lại được app | "Khác `error.tsx` chỗ nào?" `error.tsx` nằm DƯỚI layout gốc nên không bắt được lỗi của nó |
 | `http/auth.http` | Gọi thử API tài khoản trong VS Code | Tự viết, cùng khuôn với `groups.http` | 9 mục: đăng ký, đăng nhập, `GET /auth/me`, `PATCH /me`, đổi mật khẩu, đăng xuất, và 3 ca lỗi (thiếu Origin, sai Content-Type, trường lạ). Đã chạy thử từng mục bằng curl, đúng mã trạng thái | Hoàn tất yêu cầu "file `.http` cho mọi endpoint" của M8.2 | "Vì sao mọi request có body đều phải kèm Content-Type?" Từ M8.2 `parseJson` trả 415 nếu thiếu |
+
+---
+
+## C9. Giao diện 3D và sửa lỗi form (2027-01-02)
+
+Tất cả file trong mục này là *tự viết*.
+
+### `src/components/book/book.tsx`
+- **Vai trò:** cuốn vở 3D, dùng ở trang chủ, trang đăng nhập và trang 404.
+- **Bên trong:** `Book` ghép 5 mặt: bìa sau, hai cạnh giấy, trang trong, bìa trước. `coverOf` băm id nhóm ra một trong 4 màu bìa (không có đỏ, vì đỏ nghĩa là nợ), nên màu không đổi khi vào hoặc rời nhóm khác.
+- **Vì sao:** dựng bằng CSS `preserve-3d` nên không cần ảnh hay Three.js, và tên nhóm trên nhãn vẫn là chữ thật.
+- **Nếu bị hỏi:** "3D ở đây hoạt động thế nào?" Mỗi mặt là một thẻ `span` được xoay và đẩy ra đúng vị trí bằng `rotateX/rotateY/translateZ`; `perspective` ở thẻ cha tạo phối cảnh. CSS nằm trong `globals.css`, phần "Cuốn vở 3D".
+
+### `src/components/book/tilt.tsx`
+- **Vai trò:** nghiêng cuốn vở theo chuột.
+- **Bên trong:** ghi hai biến CSS `--tx`, `--ty` lên phần tử khi con trỏ di chuyển.
+- **Vì sao:** không dùng `useState`, nên rê chuột không làm React vẽ lại. Màn cảm ứng thì bỏ qua.
+
+### `src/components/reset-on-leave.tsx`
+- **Vai trò:** bảo đảm form luôn mới mỗi lần mở trang.
+- **Bên trong:** hàm dọn dẹp của `useLayoutEffect` đổi `key`, React dựng lại form bên trong.
+- **Vì sao:** với Cache Components, Next giấu trang cũ chứ không gỡ, nên state còn nguyên. Trước khi sửa: lưu bill xong bấm "Thêm bill" thì form vẫn điền sẵn bill vừa lưu, dễ tạo bill trùng.
+- **Nếu bị hỏi:** "Sao không xóa state ngay khi lưu xong?" Vì form sẽ nháy trắng trong lúc đang chuyển trang; và cách đó không xử lý được trường hợp bấm Hủy.
+
+### `src/components/layout/page-top.tsx`, `page-skeleton.tsx`
+- **Vai trò:** `PageTop` là dải mực xanh đầu trang (link quay về, tiêu đề, nút chính). `PageSkeleton` và `SheetSkeleton` hiện trong lúc chờ dữ liệu, thay cho trang trắng.
+
+### `src/components/layout/message-screen.tsx`
+- **Vai trò:** khung chung của ba trang báo tin ở C8: `not-found.tsx`, `error.tsx`, `global-error.tsx`.
+- **Bên trong:** cuốn vở mở ra trang trống trên nền mực xanh, bên cạnh là tiêu đề, lời giải thích và các nút do từng trang truyền vào.
+- **Vì sao:** không đọc cookie, không dùng `next/link` hay hook, nên dùng được cả khi layout gốc hỏng. `global-error.tsx` phải tự gán hai biến font, vì font do layout gốc nạp.
+
+### `maskDmy` trong `src/lib/dates.ts`
+- **Vai trò:** tự chèn dấu gạch khi gõ ngày, `02012027` thành `02-01-2027`.
+- **Vì sao:** ô ngày mở bàn phím số, nhiều điện thoại không có dấu `-` trên bàn phím đó. Có test trong `tests/lib/dates.test.ts`.
+
+### `BlockBar` trong `src/components/stats/monthly-chart.tsx`
+- **Vai trò:** vẽ cột biểu đồ hình hộp. Mặt trước cao đúng bằng giá trị; mặt trên và mặt bên chỉ tạo khối. Lưu ý: đường viền ngoài của cột cao hơn giá trị `DEPTH` (8px) vì mặt trên nằm phía trên mép mặt trước.
+
+### Các mối ghép trong `globals.css` và `button.tsx` (sau rà soát 2027-01-02)
+- **`.sheet` và `sheet-bleed`:** `.sheet` đặt hai biến `--sheet-px`, `--sheet-py`; `sheet-bleed` dùng chính hai biến đó để tràn sát mép tờ giấy (danh sách sổ nợ). Trước đây hai chỗ cùng ghi số 16/32 bằng tay, sửa một chỗ là lệch.
+- **`--rise` ở `app/page.tsx`:** độ cuốn vở đầu tiên chồm lên dải xanh. Khoảng đệm trong dải và `margin-top` âm của danh sách đều tính từ biến này.
+- **`PRESS` ở `button.tsx`:** chỉ nút có cạnh dưới 3px (default, outline, destructive, paper) mới lún khi bấm; `ghost`, `secondary`, `link` phẳng nên không nhúc nhích. Cỡ `sm` là 44px, `lg` 48px để không nhỏ hơn cỡ mặc định.
+- **Màu bìa** nằm trong `coverOf`: băm id nhóm, không có đỏ. **Token mới** (`--muc-hover`, `--muc-nhat`, `--do-dam`, `--do-hover`, `--mep-*`) thay cho mã màu viết tay.
+- **Thứ tự Tab trang nhóm:** hai link "Lịch sử", "Thống kê" đứng trước thanh hành động trong DOM, vì trên điện thoại thanh này ghim ở đáy.
+- **Hiệu ứng `:hover` của cuốn vở** nằm trong `@media (hover: hover)`.
 
 ---
 

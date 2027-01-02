@@ -19,7 +19,7 @@ export function SplitModePicker({ value, onChange, disabled }: { value: SplitTyp
         {OPTIONS.map((o) => (
           <label
             key={o.value}
-            className="relative flex cursor-pointer flex-col gap-0.5 rounded-lg border border-vien px-3 py-2 text-center has-checked:border-muc has-checked:bg-muc/5 has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-60"
+            className="relative flex cursor-pointer min-h-11 flex-col justify-center gap-0.5 rounded-lg border border-vien bg-white px-1 py-2 sm:px-3 text-center has-checked:border-muc has-checked:bg-accent has-checked:shadow-[inset_0_0_0_1px_var(--muc)] has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-60"
           >
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
             <span className="text-body font-semibold">{o.label}</span>

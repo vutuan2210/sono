@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { DeleteBillButton } from "@/components/bills/delete-bill-button";
 import { ReceiptPanel } from "@/components/bills/receipt-panel";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { PageTop } from "@/components/layout/page-top";
 import { buttonVariants } from "@/components/ui/button";
 import { formatYmd } from "@/lib/dates";
 import { formatVnd } from "@/lib/format-vnd";
@@ -18,7 +20,7 @@ const SPLIT_LABEL = { EQUAL: "Chia đều", EXACT: "Chia theo số tiền", PERC
 export default function BillPage({ params }: PageProps<"/bills/[billId]">) {
   return (
     <AppShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <BillContent params={params} />
       </Suspense>
     </AppShell>
@@ -32,13 +34,9 @@ async function BillContent({ params }: Pick<PageProps<"/bills/[billId]">, "param
   const names = new Map([[bill.payer.id, bill.payer.name], ...bill.shares.map((s) => [s.userId, s.name] as const)]);
   return (
     <>
-      <p className="text-caption">
-        <Link href={`/groups/${bill.groupId}/bills`} className="text-chi-nhat hover:underline">
-          Về danh sách bill
-        </Link>
-      </p>
-      <h1 className="mt-2 font-heading text-h1 font-bold tracking-tight text-balance break-words">{bill.title}</h1>
-      <p className="mt-1 text-amount-xl font-bold tabular-nums max-sm:text-h1">{formatVnd(bill.totalAmount)}</p>
+      <PageTop back={{ href: `/groups/${bill.groupId}/bills`, label: "Về danh sách bill" }} title={bill.title} />
+      <div className="sheet -mt-12 max-w-2xl">
+      <p className="font-heading text-amount-xl font-bold tabular-nums max-sm:text-h1">{formatVnd(bill.totalAmount)}</p>
       <p className="mt-1 text-body text-chi-nhat break-words">
         {formatYmd(bill.occurredAt)}, {bill.payer.name} trả. {SPLIT_LABEL[bill.splitType]}.
       </p>
@@ -99,6 +97,7 @@ async function BillContent({ params }: Pick<PageProps<"/bills/[billId]">, "param
           {bill.lockedFields ? null : <DeleteBillButton billId={bill.id} groupId={bill.groupId} />}
         </div>
       ) : null}
+      </div>
     </>
   );
 }

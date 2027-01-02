@@ -17,23 +17,45 @@ function compact(n: number): string {
   return String(n);
 }
 
+/** Nhãn trục gọn cho màn hẹp: "08-2026" → "T8"; tháng 1 và cột đầu tiên kèm năm ("T1/27"). Tháng đầy đủ nằm ở tooltip và bảng. */
+function shortMonth(label: string, index: number): string {
+  const [m, y] = label.split("-");
+  return index === 0 || m === "01" ? `T${Number(m)}/${y.slice(2)}` : `T${Number(m)}`;
+}
+
+const DEPTH = 8;
+
+/** Cột hình hộp: mặt trước đúng bằng giá trị trên trục; mặt trên và mặt bên chỉ tạo khối, lùi về sau nên không làm cột trông cao hơn. */
+function BlockBar({ x = 0, y = 0, width = 0, height = 0 }: { x?: number; y?: number; width?: number; height?: number }) {
+  if (height <= 0) return null;
+  const r = x + width;
+  const b = y + height;
+  return (
+    <g>
+      <path d={`M${r},${y}l${DEPTH},${-DEPTH}V${b - DEPTH}L${r},${b}Z`} fill="var(--muc-dam)" />
+      <path d={`M${x},${y}l${DEPTH},${-DEPTH}H${r + DEPTH}L${r},${y}Z`} fill="var(--muc-nhat)" />
+      <rect x={x} y={y} width={width} height={height} fill="var(--muc)" />
+    </g>
+  );
+}
+
 const config = { total: { label: "Chi tiêu", color: "var(--muc)" } } satisfies ChartConfig;
 
 /**
  * Cột chi tiêu theo tháng. Một chuỗi nên một màu (Mực xanh), không cần chú giải. Theo quy cách biểu đồ cột:
- * cột dày tối đa 24px, đầu cột bo 4px còn chân cột vuông, lưới chỉ có vạch ngang và mờ.
+ * cột là hình hộp 3D nhẹ (`BlockBar`), dày tối đa 32px, lưới chỉ có vạch ngang và mờ.
  * Tooltip hiện khi rê chuột hoặc chạm; người dùng bàn phím và trình đọc màn hình đọc số liệu đầy đủ ở bảng ẩn trong `StatsChart`.
  */
 export default function MonthlyChart({ data }: { data: MonthPoint[] }) {
   const rows = data.map((d) => ({ ...d, label: formatMonth(d.month) }));
   return (
     <ChartContainer config={config} className="aspect-auto h-64 w-full justify-start sm:h-72">
-      <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+      <BarChart data={rows} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--oli)" />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} interval={data.length <= 6 ? 0 : "preserveStartEnd"} minTickGap={12} />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={shortMonth} interval={data.length <= 6 ? 0 : "preserveStartEnd"} minTickGap={12} />
         <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={compact} allowDecimals={false} />
         <ChartTooltip cursor={{ fill: "var(--accent)" }} content={<ChartTooltipContent hideIndicator formatter={(value) => <span className="num font-semibold text-foreground">{formatVnd(Number(value))}</span>} />} />
-        <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 0, 0]} maxBarSize={24} />
+        <Bar dataKey="total" fill="var(--color-total)" shape={BlockBar} maxBarSize={32} isAnimationActive={false} />
       </BarChart>
     </ChartContainer>
   );

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { JoinButton } from "@/components/groups/join-button";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { PageTop } from "@/components/layout/page-top";
 import { buttonVariants } from "@/components/ui/button";
 import { requirePageUser } from "@/server/services/access";
 import { AppError } from "@/server/services/errors";
@@ -13,7 +15,7 @@ export const metadata: Metadata = { title: "Lời mời vào nhóm" };
 export default function JoinPage({ params }: PageProps<"/join/[code]">) {
   return (
     <AppShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <JoinContent params={params} />
       </Suspense>
     </AppShell>
@@ -33,10 +35,9 @@ async function JoinContent({ params }: { params: PageProps<"/join/[code]">["para
     if (err instanceof AppError && (err.code === "NOT_FOUND" || err.code === "RATE_LIMITED")) {
       return (
         <>
-          <h1 className="font-heading text-h1 font-bold tracking-tight text-balance">
-            {err.code === "NOT_FOUND" ? "Mã mời không dùng được" : "Thử lại sau"}
-          </h1>
-          <p className="mt-2 text-body text-chi-nhat">
+          <PageTop title={err.code === "NOT_FOUND" ? "Mã mời không dùng được" : "Thử lại sau"} />
+          <div className="sheet -mt-12 max-w-2xl">
+          <p className="text-body text-chi-nhat">
             {err.code === "NOT_FOUND"
               ? "Mã mời sai hoặc đã được trưởng nhóm đổi. Hãy xin link mới."
               : err.message}
@@ -44,6 +45,7 @@ async function JoinContent({ params }: { params: PageProps<"/join/[code]">["para
           <Link href="/" className={buttonVariants({ variant: "outline", className: "mt-6" })}>
             Về trang nhóm của bạn
           </Link>
+          </div>
         </>
       );
     }
@@ -52,9 +54,9 @@ async function JoinContent({ params }: { params: PageProps<"/join/[code]">["para
 
   return (
     <>
-      <p className="text-body text-chi-nhat">Bạn được mời vào nhóm</p>
-      <h1 className="font-heading text-h1 font-bold tracking-tight text-balance break-words">{preview.name}</h1>
-      <p className="mt-1 text-caption text-chi-nhat">{preview.memberCount} người trong nhóm</p>
+      <PageTop title={preview.name}>Bạn được mời vào nhóm này</PageTop>
+      <div className="sheet -mt-12 max-w-2xl">
+      <p className="text-body">Nhóm đang có {preview.memberCount} người.</p>
       <div className="mt-6">
         {preview.alreadyMember ? (
           <>
@@ -66,6 +68,7 @@ async function JoinContent({ params }: { params: PageProps<"/join/[code]">["para
         ) : (
           <JoinButton code={code} />
         )}
+      </div>
       </div>
     </>
   );

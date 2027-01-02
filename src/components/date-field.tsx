@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TextField } from "@/components/form-field";
-import { formatYmd, isValidYmd, parseDmy } from "@/lib/dates";
+import { formatYmd, isValidYmd, maskDmy, parseDmy } from "@/lib/dates";
 
 /**
  * Ô nhập ngày theo DD-MM-YYYY. Không dùng `type="date"` vì trình duyệt hiện ngày theo ngôn ngữ của máy
@@ -18,12 +18,12 @@ export function DateField({ name, label, value, onValueChange, error }: { name: 
       inputMode="numeric"
       autoComplete="off"
       placeholder="Ví dụ: 05-01-2027…"
-      hint="Nhập theo dạng DD-MM-YYYY."
-      maxLength={10}
+      hint="Ngày, tháng, năm. Gõ liền 8 số là được."
       value={text}
       onChange={(e) => {
-        setText(e.target.value);
-        onValueChange(parseDmy(e.target.value) ?? "");
+        const typed = maskDmy(e.target.value, text);
+        setText(typed);
+        onValueChange(parseDmy(typed) ?? "");
       }}
       error={error}
     />

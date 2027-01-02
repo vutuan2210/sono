@@ -23,9 +23,9 @@ async function LoginContent({ searchParams }: { searchParams: PageProps<"/login"
   if (await getCurrentUser()) redirect(next);
   return (
     <>
-      <h1 className="mt-6 font-heading text-h1 font-bold tracking-tight text-balance">Đăng nhập</h1>
+      <h1 className="font-heading text-h1 font-bold tracking-tight text-balance">Đăng nhập</h1>
       <p className="mt-1 mb-6 text-body text-chi-nhat">Xem ai nợ ai trong nhóm của bạn.</p>
-      <LoginForm next={next} />
+        <LoginForm next={next} />
     </>
   );
 }

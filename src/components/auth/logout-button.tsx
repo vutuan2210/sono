@@ -30,7 +30,7 @@ export function LogoutButton() {
   }
 
   return (
-    <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={logout} disabled={pending}>
+    <Button type="button" variant="ghost" className="shrink-0 px-2 hover:bg-white/15 hover:text-white focus-visible:ring-white focus-visible:ring-offset-0" onClick={logout} disabled={pending}>
       {pending ? "Đang đăng xuất…" : "Đăng xuất"}
     </Button>
   );

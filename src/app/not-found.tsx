@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageScreen } from "@/components/layout/message-screen";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Không tìm thấy trang" };
@@ -11,15 +12,17 @@ export const metadata: Metadata = { title: "Không tìm thấy trang" };
  */
 export default function NotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-10">
-      <p translate="no" className="font-heading text-title font-bold text-chi">Sổ nợ nhóm</p>
-      <h1 className="mt-6 font-heading text-h1 font-bold tracking-tight text-balance">Không tìm thấy trang này</h1>
-      <p className="mt-1 mb-6 text-body text-chi-nhat">
-        Đường dẫn có thể đã sai, hoặc bạn không có quyền xem nội dung này. Nếu bạn vừa bị mời vào nhóm, hãy mở lại link mời.
-      </p>
-      <Link href="/" className={buttonVariants({ className: "self-start" })}>
-        Về trang chủ
-      </Link>
-    </main>
+    <MessageScreen
+      cover={0}
+      label="404"
+      title="Không tìm thấy trang này"
+      actions={
+        <Link href="/" className={buttonVariants()}>
+          Về trang chủ
+        </Link>
+      }
+    >
+      <p>Đường dẫn có thể đã sai, hoặc bạn không có quyền xem nội dung này. Nếu bạn vừa được mời vào nhóm, hãy mở lại link mời.</p>
+    </MessageScreen>
   );
 }

@@ -38,7 +38,7 @@ interface Props {
 }
 
 const fieldClass =
-  "h-10 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
+  "h-11 w-full min-w-0 rounded-lg border border-input bg-white px-3 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
 
 /**
  * Form tạo và sửa bill. Phần "xem trước" của từng người và dòng "Đã chia X / Y" được tính bằng `computePreview`,

@@ -8,8 +8,8 @@ export async function UserMenu() {
   if (!session) return null;
   return (
     <div className="flex items-center gap-1">
-      <Link href="/profile" className="max-w-40 truncate rounded-lg px-2 py-1 text-body font-medium text-chi hover:underline">
-        {session.user.name}
+      <Link href="/profile" className="inline-flex min-h-11 max-w-28 items-center rounded-lg px-2 text-body font-medium hover:underline focus-visible:outline-white sm:max-w-48">
+        <span className="truncate">{session.user.name}</span>
       </Link>
       <LogoutButton />
     </div>

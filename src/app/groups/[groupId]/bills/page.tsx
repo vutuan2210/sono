@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BillList } from "@/components/bills/bill-list";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { PageTop } from "@/components/layout/page-top";
 import { buttonVariants } from "@/components/ui/button";
 import { orNotFound } from "@/server/page-errors";
 import { requirePageUser } from "@/server/services/access";
@@ -15,7 +17,7 @@ const PAGE_SIZE = 20;
 export default function BillsPage({ params, searchParams }: PageProps<"/groups/[groupId]/bills">) {
   return (
     <AppShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <BillsContent params={params} searchParams={searchParams} />
       </Suspense>
     </AppShell>
@@ -31,33 +33,31 @@ async function BillsContent({ params, searchParams }: Pick<PageProps<"/groups/[g
   const pages = Math.max(1, Math.ceil(bills.total / PAGE_SIZE));
   return (
     <>
-      <p className="text-caption">
-        <Link href={`/groups/${groupId}`} className="text-chi-nhat hover:underline">
-          Về nhóm {group.name}
-        </Link>
-      </p>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-h1 font-bold tracking-tight text-balance">Bill của nhóm</h1>
-        <Link href={`/groups/${groupId}/bills/new`} className={buttonVariants()}>
-          Thêm bill
-        </Link>
-      </div>
-      <div className="mt-4">
+      <PageTop
+        back={{ href: `/groups/${groupId}`, label: `Về nhóm ${group.name}` }}
+        title="Bill của nhóm"
+        action={
+          <Link href={`/groups/${groupId}/bills/new`} className={buttonVariants({ variant: "paper" })}>
+            Thêm bill
+          </Link>
+        }
+      />
+      <div className="sheet -mt-12">
         {bills.items.length === 0 ? (
           <p className="text-body text-chi-nhat">{page > 1 ? "Trang này không còn bill nào." : "Chưa có bill nào. Thêm bill đầu tiên của nhóm."}</p>
         ) : (
           <BillList items={bills.items} />
         )}
-      </div>
       {pages > 1 ? (
         <nav aria-label="Phân trang" className="mt-4 flex items-center justify-between text-body">
-          {page > 1 ? <Link href={`/groups/${groupId}/bills?page=${page - 1}`} className="hover:underline">Trang trước</Link> : <span />}
+          {page > 1 ? <Link href={`/groups/${groupId}/bills?page=${page - 1}`} className="inline-flex min-h-11 items-center text-muc hover:underline">Trang trước</Link> : <span />}
           <span className="text-chi-nhat">
             Trang {page} / {pages}
           </span>
-          {page < pages ? <Link href={`/groups/${groupId}/bills?page=${page + 1}`} className="hover:underline">Trang sau</Link> : <span />}
+          {page < pages ? <Link href={`/groups/${groupId}/bills?page=${page + 1}`} className="inline-flex min-h-11 items-center text-muc hover:underline">Trang sau</Link> : <span />}
         </nav>
       ) : null}
+      </div>
     </>
   );
 }

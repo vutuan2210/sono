@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BillForm } from "@/components/bills/bill-form";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { PageTop } from "@/components/layout/page-top";
 import { orNotFound } from "@/server/page-errors";
 import { requirePageUser } from "@/server/services/access";
 import { getBill } from "@/server/services/bill.service";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Sửa bill" };
 export default function EditBillPage({ params }: PageProps<"/bills/[billId]/edit">) {
   return (
     <AppShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <EditBillContent params={params} />
       </Suspense>
     </AppShell>
@@ -33,30 +34,27 @@ async function EditBillContent({ params }: Pick<PageProps<"/bills/[billId]/edit"
   const pct = (p: number) => String(p).replace(".", ",");
   return (
     <>
-      <p className="text-caption">
-        <Link href={`/bills/${bill.id}`} className="text-chi-nhat hover:underline">
-          Về chi tiết bill
-        </Link>
-      </p>
-      <h1 className="mt-2 mb-6 font-heading text-h1 font-bold tracking-tight text-balance">Sửa bill</h1>
-      {/* key theo version: sau mỗi lần lưu, form dựng lại từ dữ liệu mới, không giữ trạng thái cũ của trang đã lưu đệm. */}
-      <BillForm
-        key={bill.version}
-        groupId={bill.groupId}
-        members={members}
-        edit={{ billId: bill.id, version: bill.version, lockedMoney: bill.lockedFields !== undefined }}
-        initial={{
-          title: bill.title,
-          description: bill.description ?? "",
-          occurredAt: bill.occurredAt,
-          totalAmount: bill.totalAmount,
-          payerId: bill.payer.id,
-          splitType: bill.splitType,
-          selected: bill.shares.map((s) => s.userId),
-          exact: Object.fromEntries(bill.shares.map((s) => [s.userId, String(s.amount)])),
-          percent: Object.fromEntries(bill.shares.filter((s) => s.percent !== undefined).map((s) => [s.userId, pct(s.percent as number)])),
-        }}
-      />
+      <PageTop back={{ href: `/bills/${bill.id}`, label: "Về chi tiết bill" }} title="Sửa bill" />
+      <div className="sheet -mt-12 max-w-2xl">
+        {/* key theo version: sau mỗi lần lưu, form dựng lại từ dữ liệu mới, không giữ trạng thái cũ của trang đã lưu đệm. */}
+          <BillForm
+            key={bill.version}
+            groupId={bill.groupId}
+            members={members}
+            edit={{ billId: bill.id, version: bill.version, lockedMoney: bill.lockedFields !== undefined }}
+            initial={{
+              title: bill.title,
+              description: bill.description ?? "",
+              occurredAt: bill.occurredAt,
+              totalAmount: bill.totalAmount,
+              payerId: bill.payer.id,
+              splitType: bill.splitType,
+              selected: bill.shares.map((s) => s.userId),
+              exact: Object.fromEntries(bill.shares.map((s) => [s.userId, String(s.amount)])),
+              percent: Object.fromEntries(bill.shares.filter((s) => s.percent !== undefined).map((s) => [s.userId, pct(s.percent as number)])),
+            }}
+          />
+      </div>
     </>
   );
 }

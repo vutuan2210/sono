@@ -23,6 +23,12 @@
   --color-oli: var(--oli);
   --color-oli-dam: var(--oli-dam);
   --color-vien: var(--vien);
+  --color-muc-dam: var(--muc-dam);
+  --color-ban: var(--ban);
+  --color-muc-hover: var(--muc-hover);
+  --color-muc-nhat: var(--muc-nhat);
+  --color-do-dam: var(--do-dam);
+  --color-do-hover: var(--do-hover);
   --text-caption: 13px;
   --text-caption--line-height: 16px;
   --text-body: 16px;
@@ -84,8 +90,20 @@
   --oli-dam: #A99EDB;
   /* Viền ô nhập: 4.1:1 trên nền Giấy (WCAG 1.4.11 yêu cầu ≥ 3:1) */
   --vien: #7D70C0;
+  /* Mực xanh đậm: cạnh dưới của nút nổi. Mặt bàn: nền sau các tờ giấy. */
+  --muc-dam: #152A75;
+  --ban: #ECE9F8;
+  /* Nút: màu khi rê chuột (mực xanh, đỏ) và cạnh dưới của nút xóa. Mặt trên cột biểu đồ 3D. */
+  --muc-hover: #1B3590;
+  --muc-nhat: #7F95E0;
+  --do-dam: #7C150E;
+  --do-hover: #A01F16;
+  /* Mép giấy của cuốn vở 3D (.book-edge, .book-foot) */
+  --mep-sang: #F4F2FB;
+  --mep-vach: #CFCBE6;
+  --mep-toi: #BDB7DC;
 
-  --background: var(--giay);
+  --background: var(--ban);
   --foreground: var(--chi);
   --card: var(--giay);
   --card-foreground: var(--chi);
@@ -146,6 +164,147 @@
     linear-gradient(90deg, color-mix(in srgb, var(--oli) 45%, transparent) 1px, transparent 1px);
   background-size: 100% 32px, 32px 32px;
 }
+
+/* Dải mực xanh tràn hết chiều ngang màn hình dù nằm trong khung max-w-5xl (bóng đổ 100vmax rồi cắt trên dưới, không sinh thanh cuộn ngang). */
+@utility ink-band {
+  background: var(--muc);
+  color: #fff;
+  box-shadow: 0 0 0 100vmax var(--muc);
+  clip-path: inset(0 -100vmax);
+  :focus-visible { outline-color: #fff; }
+}
+
+/* Tờ giấy nằm trên bàn, lộ mép hai tờ phía dưới. Nội dung mọi trang đặt trên đây. */
+@utility sheet {
+  position: relative;
+  background: var(--giay);
+  border-radius: 6px;
+  /* Hai biến này cũng là độ tràn của `sheet-bleed`, nên chỉ đổi ở đây. */
+  --sheet-px: 16px;
+  --sheet-py: 24px;
+  padding: var(--sheet-py) var(--sheet-px);
+  box-shadow:
+    0 4px 0 -1px var(--giay), 0 5px 0 -1px var(--oli-dam),
+    0 9px 0 -3px var(--giay), 0 10px 0 -3px var(--oli-dam),
+    0 28px 32px -22px rgb(30 34 96 / 0.45);
+  @media (width >= 40rem) { --sheet-px: 32px; --sheet-py: 32px; }
+}
+
+/* Phần tử con của `sheet` tràn sát mép và đáy tờ giấy (danh sách sổ nợ). */
+@utility sheet-bleed {
+  margin-inline: calc(var(--sheet-px) * -1);
+  margin-bottom: calc(var(--sheet-py) * -1);
+  overflow: hidden;
+  border-radius: 0 0 6px 6px;
+}
+
+@layer components {
+  /* ===== Cuốn vở 3D (components/book/book.tsx) =====
+     Mỗi .book là một khối có bề dày --d. --tx, --ty do <Tilt> đặt khi rê chuột. */
+  .book-scene { perspective: 1000px; }
+  .book {
+    --d: 18px;
+    --open: 0deg;
+    display: block;
+    position: relative;
+    aspect-ratio: 3 / 4;
+    transform-style: preserve-3d;
+    transform: rotateX(8deg) rotateY(-24deg);
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .book > * { position: absolute; display: block; }
+  .book-back {
+    inset: 0;
+    background: var(--gay);
+    border-radius: 2px 6px 6px 2px;
+    transform: translateZ(calc(var(--d) * -1));
+    box-shadow: -6px 22px 26px -4px rgb(20 22 60 / 0.5);
+  }
+  .book-edge {
+    top: 4px; bottom: 4px; right: 4px; width: var(--d);
+    background: repeating-linear-gradient(90deg, #fff 0 2px, var(--mep-vach) 2px 3px);
+    transform: translateX(50%) translateZ(calc(var(--d) / -2)) rotateY(90deg);
+  }
+  .book-foot {
+    left: 2px; right: 4px; bottom: 4px; height: var(--d);
+    background: repeating-linear-gradient(var(--mep-sang) 0 2px, var(--mep-toi) 2px 3px);
+    transform: translateY(50%) translateZ(calc(var(--d) / -2)) rotateX(90deg);
+  }
+  .book-page {
+    inset: 4px 4px 4px 2px;
+    background:
+      linear-gradient(90deg, transparent 32%, rgb(184 38 28 / 0.55) 32% calc(32% + 2px), transparent calc(32% + 2px)),
+      linear-gradient(var(--oli) 1px, transparent 1px) 0 0 / 100% 16px,
+      var(--giay);
+    transform: translateZ(-1px);
+  }
+  .book-cover {
+    inset: 0;
+    border-radius: 2px 6px 6px 2px;
+    background: linear-gradient(90deg, var(--gay) 0 9%, rgb(0 0 0 / 0.28) 9% 10%, transparent 10%), var(--bia);
+    transform-origin: left center;
+    transform: rotateY(var(--open));
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Nhãn vở: miếng giấy trắng viền kép dán trên bìa. */
+  .book-label {
+    position: absolute;
+    inset: 13% 9% auto 19%;
+    min-height: 46%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 8px;
+    text-align: center;
+    color: var(--chi);
+    background: #fff;
+    border-radius: 3px;
+    outline: 1px solid var(--gay);
+    outline-offset: -4px;
+  }
+  /* Vở của nhóm: bàn phím hoặc chuột tới đâu thì cuốn đó hé bìa. `hover` chỉ với thiết bị có chuột: trên cảm ứng
+     :hover dính lại sau khi chạm, quay về bằng nút Back sẽ thấy bìa còn hé. */
+  .book-link:focus-visible .book { --open: -34deg; transform: rotateX(6deg) rotateY(-14deg) translateY(-6px); }
+  @media (hover: hover) {
+    .book-link:hover .book { --open: -34deg; transform: rotateX(6deg) rotateY(-14deg) translateY(-6px); }
+  }
+  .book-link:active .book { --open: -52deg; }
+
+  .auth-cover { background: var(--muc); min-height: 232px; }
+  .auth-cover .book { --d: 30px; }
+  .book-intro { transform: rotateX(calc(8deg - var(--ty, 0) * 7deg)) rotateY(calc(-26deg + var(--tx, 0) * 12deg)); }
+  .book-intro .book-cover { transform: rotateY(-38deg); animation: mo-bia 1.1s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+  /* ===== Trang vở của nhóm: gáy lò xo ở trên, nghiêng nhẹ theo chuột ===== */
+  .notebook-scene { perspective: 1400px; }
+  .notebook {
+    --kim-toi: #8D93A8;
+    --kim-sang: #F5F6FA;
+    --kim-bong: #6D7389;
+    position: relative;
+    transform: rotateX(calc(var(--ty, 0) * -2.5deg)) rotateY(calc(var(--tx, 0) * 3.5deg));
+    transition: transform 0.3s ease-out;
+  }
+  .notebook::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -12px 12px auto;
+    height: 36px;
+    background:
+      radial-gradient(circle at 50% 28px, var(--chi) 0 4px, transparent 4.5px) left top / 32px 36px round no-repeat,
+      linear-gradient(90deg, transparent calc(50% - 3px), var(--kim-toi) calc(50% - 3px), var(--kim-sang) 50%, var(--kim-bong) calc(50% + 3px), transparent calc(50% + 3px)) left top / 32px 28px round no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .notebook { transform: none; }
+    .book-intro { transform: rotateX(8deg) rotateY(-26deg); }
+    .book-link:hover .book, .book-link:focus-visible .book { transform: rotateX(8deg) rotateY(-24deg); --open: 0deg; }
+  }
+}
+
+@keyframes mo-bia { from { transform: rotateY(0deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

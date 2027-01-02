@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { PageTop } from "@/components/layout/page-top";
 import { StatsChart } from "@/components/stats/stats-chart";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -17,12 +19,12 @@ import { getGroupStats } from "@/server/services/stats.service";
 export const metadata: Metadata = { title: "Thống kê" };
 
 const selectClass =
-  "h-10 min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 min-w-0 rounded-lg border border-input bg-white px-2 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function StatsPage({ params, searchParams }: PageProps<"/groups/[groupId]/stats">) {
   return (
     <AppShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <StatsContent params={params} searchParams={searchParams} />
       </Suspense>
     </AppShell>
@@ -49,15 +51,11 @@ async function StatsContent({ params, searchParams }: Pick<PageProps<"/groups/[g
 
   return (
     <>
-      <p className="text-caption">
-        <Link href={`/groups/${groupId}`} className="text-chi-nhat hover:underline">
-          Về nhóm {group.name}
-        </Link>
-      </p>
-      <h1 className="mt-2 font-heading text-h1 font-bold tracking-tight text-balance">Thống kê</h1>
+      <PageTop back={{ href: `/groups/${groupId}`, label: `Về nhóm ${group.name}` }} title="Thống kê" />
 
-      <form method="get" className="mt-4 flex flex-wrap items-end gap-3" aria-label="Chọn khoảng tháng">
-        <div className="grid gap-1">
+      <div className="sheet -mt-12">
+      <form method="get" className="flex items-end gap-3" aria-label="Chọn khoảng tháng">
+        <div className="grid min-w-0 gap-1 max-sm:flex-1">
           <Label htmlFor="stats-from">Từ tháng</Label>
           <select id="stats-from" name="from" defaultValue={range.from} className={selectClass}>
             {choices.map((m) => (
@@ -67,7 +65,7 @@ async function StatsContent({ params, searchParams }: Pick<PageProps<"/groups/[g
             ))}
           </select>
         </div>
-        <div className="grid gap-1">
+        <div className="grid min-w-0 gap-1 max-sm:flex-1">
           <Label htmlFor="stats-to">Đến tháng</Label>
           <select id="stats-to" name="to" defaultValue={range.to} className={selectClass}>
             {choices.map((m) => (
@@ -82,7 +80,7 @@ async function StatsContent({ params, searchParams }: Pick<PageProps<"/groups/[g
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-body">
         <span className="text-chi-nhat">Xem nhanh:</span>
         {presets.map((p) => (
-          <Link key={p.n} href={`/groups/${groupId}/stats?from=${p.from}&to=${now}`} className="text-muc hover:underline">
+          <Link key={p.n} href={`/groups/${groupId}/stats?from=${p.from}&to=${now}`} className="inline-flex min-h-11 items-center text-muc hover:underline">
             {p.n} tháng gần nhất
           </Link>
         ))}
@@ -111,11 +109,14 @@ async function StatsContent({ params, searchParams }: Pick<PageProps<"/groups/[g
         </div>
       )}
 
-      <section className="mt-10" aria-labelledby="highlight-title">
+      </div>
+
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-2">
+      <section className="sheet" aria-labelledby="highlight-title">
         <h2 id="highlight-title" className="mb-3 text-title font-semibold">
           Nổi bật
         </h2>
-        <ul className="divide-y divide-oli border-y border-oli">
+        <ul className="divide-y divide-oli">
           <li className="flex min-h-12 items-center justify-between gap-3 py-2">
             <span className="text-body">Trả nhiều nhất trong khoảng này</span>
             <span className="min-w-0 text-right text-body break-words">
@@ -146,7 +147,7 @@ async function StatsContent({ params, searchParams }: Pick<PageProps<"/groups/[g
         </ul>
       </section>
 
-      <section className="mt-10" aria-labelledby="member-title">
+      <section className="sheet" aria-labelledby="member-title">
         <h2 id="member-title" className="mb-1 text-title font-semibold">
           Theo thành viên
         </h2>
@@ -183,6 +184,7 @@ async function StatsContent({ params, searchParams }: Pick<PageProps<"/groups/[g
           </tbody>
         </table>
       </section>
+      </div>
     </>
   );
 }

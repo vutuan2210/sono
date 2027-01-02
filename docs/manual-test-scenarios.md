@@ -6,7 +6,7 @@ Tài liệu này để bạn **tự bấm thử** từng tính năng đã làm, 
 
 ---
 
-> **Định dạng ngày:** mọi ngày hiện và nhập theo DD-MM-YYYY (ví dụ 01-01-2027). Gõ `31-02-2027` hoặc `abc` vào ô ngày thì báo "Ngày không hợp lệ" ngay dưới ô.
+> **Định dạng ngày:** mọi ngày hiện và nhập theo DD-MM-YYYY (ví dụ 01-01-2027). Gõ liền `01012027` thì ô tự thêm dấu gạch. Gõ `31-02-2027` hoặc `abc` vào ô ngày thì báo "Ngày không hợp lệ" ngay dưới ô.
 
 ## 0. Chuẩn bị
 
@@ -30,6 +30,19 @@ Tài liệu này để bạn **tự bấm thử** từng tính năng đã làm, 
 5. Muốn thử trên điện thoại: cho điện thoại và máy tính chung Wi‑Fi, chạy `npm run dev -- -H 0.0.0.0`, mở `http://<IP-máy-tính>:3000` (xem IP bằng `ipconfig`).
 
 Dọn dữ liệu thử và nạp dữ liệu mẫu: `npm run db:reset` (xóa toàn bộ DB). Chỉ thêm dữ liệu mẫu mà không xóa: `npm run db:seed`. Tài khoản mẫu: `an@demo.vn`, `binh@demo.vn`, `chi@demo.vn`, `dung@demo.vn`, `em@demo.vn`, mật khẩu `Matkhau12345`.
+
+---
+
+## Giao diện 3D và form (2027-01-02)
+
+| # | Việc làm | Kết quả đúng | Đã thử |
+|---|---|---|---|
+| G1 | Lưu một bill, về nhóm, bấm "Thêm bill" lần nữa | Form trống, không còn tên và số tiền của bill vừa lưu | [ ] |
+| G2 | Ghi nhận một khoản thanh toán rồi mở lại form đó | Ô số tiền trống | [ ] |
+| G3 | Trên điện thoại, gõ liền 8 số vào ô Ngày | Ô tự hiện dạng DD-MM-YYYY | [ ] |
+| G4 | Mở một link bill không tồn tại | Trang "Không có trang này" bằng tiếng Việt | [ ] |
+| G5 | Trang chủ trên máy tính, rê chuột lên một cuốn vở | Cuốn vở hé bìa | [ ] |
+| G6 | Bật "giảm chuyển động" của hệ điều hành, làm lại G5 | Cuốn vở đứng yên, bấm vẫn mở nhóm | [ ] |
 
 ---
 

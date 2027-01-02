@@ -20,9 +20,9 @@ async function RegisterContent({ searchParams }: { searchParams: PageProps<"/reg
   if (await getCurrentUser()) redirect(next);
   return (
     <>
-      <h1 className="mt-6 font-heading text-h1 font-bold tracking-tight text-balance">Tạo tài khoản</h1>
+      <h1 className="font-heading text-h1 font-bold tracking-tight text-balance">Tạo tài khoản</h1>
       <p className="mt-1 mb-6 text-body text-chi-nhat">Chỉ mất một phút. Sau đó tạo nhóm hoặc vào nhóm bằng mã mời.</p>
-      <RegisterForm next={next} />
+        <RegisterForm next={next} />
     </>
   );
 }

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ChangePasswordForm, ProfileForm } from "@/components/auth/profile-forms";
 import { AppShell } from "@/components/layout/app-shell";
+import { SheetSkeleton } from "@/components/layout/page-skeleton";
+import { PageTop } from "@/components/layout/page-top";
 import { getCurrentUser } from "@/server/services/access";
 
 export const metadata: Metadata = { title: "Hồ sơ" };
@@ -10,8 +12,8 @@ export const metadata: Metadata = { title: "Hồ sơ" };
 export default function ProfilePage() {
   return (
     <AppShell>
-      <h1 className="font-heading text-h1 font-bold tracking-tight text-balance">Hồ sơ</h1>
-      <Suspense fallback={null}>
+      <PageTop back={{ href: "/", label: "Nhóm của bạn" }} title="Hồ sơ" />
+      <Suspense fallback={<SheetSkeleton />}>
         <ProfileContent />
       </Suspense>
     </AppShell>
@@ -23,22 +25,22 @@ async function ProfileContent() {
   if (!session) redirect("/login?next=/profile");
   const { user } = session;
   return (
-    <>
-      <p className="mt-1 text-body text-chi-nhat">{user.email}</p>
+    <div className="sheet -mt-12 max-w-2xl">
+      <p className="text-body text-chi-nhat">{user.email}</p>
 
       <section className="mt-8" aria-labelledby="info">
         <h2 id="info" className="mb-4 text-title font-semibold">
           Thông tin của bạn
         </h2>
-        <ProfileForm name={user.name} phone={user.phone ?? ""} />
+          <ProfileForm name={user.name} phone={user.phone ?? ""} />
       </section>
 
       <section className="mt-10 border-t border-oli pt-8" aria-labelledby="password">
         <h2 id="password" className="mb-4 text-title font-semibold">
           Đổi mật khẩu
         </h2>
-        <ChangePasswordForm />
+          <ChangePasswordForm />
       </section>
-    </>
+    </div>
   );
 }

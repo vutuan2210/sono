@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { PageTop } from "@/components/layout/page-top";
 import { PaymentForm } from "@/components/payments/payment-form";
 import { todayInVietnam } from "@/lib/dates";
 import { orNotFound } from "@/server/page-errors";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Ghi nhận thanh toán" };
 export default function NewPaymentPage({ params, searchParams }: PageProps<"/groups/[groupId]/payments/new">) {
   return (
     <AppShell>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <NewPaymentContent params={params} searchParams={searchParams} />
       </Suspense>
     </AppShell>
@@ -36,22 +37,19 @@ async function NewPaymentContent({ params, searchParams }: Pick<PageProps<"/grou
 
   return (
     <>
-      <p className="text-caption">
-        <Link href={`/groups/${groupId}`} className="text-chi-nhat hover:underline">
-          Về nhóm
-        </Link>
-      </p>
-      <h1 className="mt-2 mb-6 font-heading text-h1 font-bold tracking-tight text-balance">Ghi nhận thanh toán</h1>
-      {others.length === 0 ? (
-        <p className="text-body text-chi-nhat">Nhóm chưa có người khác để ghi nhận thanh toán. Hãy mời bạn bè vào nhóm trước.</p>
-      ) : (
-        <PaymentForm
-          groupId={groupId}
-          meId={user.id}
-          members={members.map((m) => ({ userId: m.userId, name: m.name, active: true }))}
-          initial={{ fromUserId: user.id, toUserId, amount, paidAt: todayInVietnam(), note: "" }}
-        />
-      )}
+      <PageTop back={{ href: `/groups/${groupId}`, label: "Về nhóm" }} title="Ghi nhận thanh toán" />
+      <div className="sheet -mt-12 max-w-2xl">
+        {others.length === 0 ? (
+          <p className="text-body text-chi-nhat">Nhóm chưa có người khác để ghi nhận thanh toán. Hãy mời bạn bè vào nhóm trước.</p>
+        ) : (
+            <PaymentForm
+              groupId={groupId}
+              meId={user.id}
+              members={members.map((m) => ({ userId: m.userId, name: m.name, active: true }))}
+              initial={{ fromUserId: user.id, toUserId, amount, paidAt: todayInVietnam(), note: "" }}
+            />
+        )}
+      </div>
     </>
   );
 }

@@ -23,7 +23,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FCFCFE",
+  themeColor: "#2340A8",
+  viewportFit: "cover", // để `env(safe-area-inset-bottom)` của thanh dưới có giá trị trên iPhone
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

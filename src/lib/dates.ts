@@ -54,6 +54,18 @@ export function parseDmy(text: string): string | null {
   return isValidYmd(ymd) ? ymd : null;
 }
 
+/**
+ * Tự chèn dấu gạch khi gõ ngày: `02012027` → `02-01-2027`. Bàn phím số trên điện thoại không có dấu `-`,
+ * nên thiếu bước này thì người dùng điện thoại không gõ nổi ngày. Đang xóa (chuỗi ngắn đi) thì giữ nguyên để không "mọc lại" dấu gạch.
+ */
+export function maskDmy(next: string, prev: string): string {
+  if (next.length < prev.length) return next;
+  return next
+    .replace(/^(\d{2})(\d)/, "$1-$2")
+    .replace(/^(\d{1,2}[-/.]\d{2})(\d)/, "$1-$2")
+    .slice(0, 10);
+}
+
 /** `2027-01` → `01-2027` (MM-YYYY), cùng kiểu với DD-MM-YYYY của ngày. */
 export function formatMonth(value: string): string {
   const [y, m] = value.split("-");

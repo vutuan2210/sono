@@ -5,7 +5,18 @@
 **Việc chính của giao diện:** trả lời trong 2 giây câu hỏi "mình đang nợ ai, ai nợ mình, bao nhiêu", rồi bấm trả.
 
 ## Ý tưởng: vở ô li và bút bi xanh
-Trước khi có app, sinh viên ghi nợ trong vở ô li bằng bút bi xanh, khoản nào sai thì gạch bút đỏ. Mình lấy chất liệu này làm ngôn ngữ hình ảnh, nhưng **chỉ dùng mạnh ở một chỗ: màn sổ nợ của nhóm**. Ở đó lưới ô li mờ làm nền và lề đỏ là trục chính của danh sách. Các màn còn lại giữ trắng, gọn, có kỷ luật.
+Trước khi có app, sinh viên ghi nợ trong vở ô li bằng bút bi xanh, khoản nào sai thì gạch bút đỏ. Mình lấy chất liệu này làm ngôn ngữ hình ảnh, nhưng **chỉ dùng mạnh ở một chỗ: màn sổ nợ của nhóm**. Ở đó lưới ô li mờ làm nền và lề đỏ là trục chính của danh sách. Các màn còn lại giữ trắng, gọn, có kỷ luật. *(Bản 2 bên dưới mở rộng: cuốn vở 3D xuất hiện thêm ở trang chủ, đăng nhập, trang lỗi, và biểu đồ.)*
+
+### Bản 2 (2027-01-02): cuốn vở 3D
+Theo yêu cầu làm đẹp giao diện và dùng hiệu ứng 3D, chất liệu "vở ô li" được dựng thành đồ vật thật:
+- **Mỗi nhóm là một cuốn vở** ở trang chủ (`Book`). Tên nhóm và số dư của bạn ghi trên nhãn vở. Rê chuột hoặc Tab tới thì cuốn vở hé bìa.
+- **Sổ nợ là trang vở gáy lò xo** (`.notebook`), nghiêng tối đa 3,5 độ theo chuột (`Tilt`).
+- **Trang đăng nhập** có cuốn vở lớn tự mở bìa một lần khi vào trang.
+- **Nút nổi** có cạnh dưới 3px, bấm thì lún xuống. **Cột biểu đồ** là hình hộp, mặt trước vẫn đúng giá trị trên trục.
+- **Khung trang:** dải mực xanh ở đầu (`PageTop`), nội dung nằm trên các tờ giấy (`sheet`) đặt trên mặt bàn màu `#ECE9F8`.
+- Toàn bộ là CSS 3D, không thêm thư viện. Người chọn "giảm chuyển động" thấy cuốn vở đứng yên.
+
+Ba điểm này **thay** quy tắc cũ bên dưới: được đổ bóng cho vở, tờ giấy và nút; nền trang là mặt bàn chứ không phải màu Giấy; bìa vở có thêm bốn màu (xanh ngọc `#2E9C8A`, vàng `#E3A62B`, xanh da trời `#3F8FD2`, tím `#7466C4`), cố ý không có đỏ vì đỏ nghĩa là nợ. Màu bìa tính từ id nhóm (`coverOf`), không đổi khi bạn vào hoặc rời nhóm khác.
 
 ## Màu (6 giá trị)
 | Tên | Hex | Vai trò |
@@ -41,7 +52,7 @@ Không dùng chữ IN HOA cho nhãn. Không dùng monospace.
 ## Khoảng cách và hình khối
 - Lưới **8px** (ô nhỏ của vở ô li), vạch chính mỗi **32px**. Mọi spacing là bội số của 8.
 - Bo góc: nút và ô nhập **6px**. Dòng trong sổ nợ **0**, vì là dòng kẻ chứ không phải card. Sheet trên mobile **16px** ở hai góc trên.
-- Không đổ bóng, không gradient. Phân lớp bằng viền màu Ô li và khoảng trắng.
+- Bóng chỉ dành cho vật có bề dày: cuốn vở, tờ giấy, nút. Gradient chỉ dùng để vẽ giấy và gáy vở, không làm nền trang trí.
 - Chuyển động chỉ để phản hồi thao tác. Ví dụ: ghi nhận thanh toán xong thì dòng nợ được gạch ngang bằng một nét bút. Đây là khoảnh khắc chuyển động duy nhất được dàn dựng kỹ. Tôn trọng `prefers-reduced-motion`.
 
 ## Wireframe

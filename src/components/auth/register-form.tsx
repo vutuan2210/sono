@@ -57,7 +57,7 @@ export function RegisterForm({ next }: { next: string }) {
       </Button>
       <p className="text-body text-chi-nhat">
         Đã có tài khoản?{" "}
-        <Link className="font-semibold text-muc underline underline-offset-4 hover:text-chi" href={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}>
+        <Link className="inline-flex min-h-11 items-center font-semibold text-muc underline underline-offset-4 hover:text-chi" href={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}>
           Đăng nhập
         </Link>
       </p>

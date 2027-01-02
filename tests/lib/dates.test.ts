@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatYmd, parseDmy } from "@/lib/dates";
+import { formatYmd, maskDmy, parseDmy } from "@/lib/dates";
 
 describe("ngày hiển thị DD-MM-YYYY", () => {
   it("formatYmd đổi YYYY-MM-DD sang DD-MM-YYYY", () => {
@@ -22,5 +22,14 @@ describe("ngày hiển thị DD-MM-YYYY", () => {
 
   it("parseDmy rồi formatYmd quay về đúng chuỗi đã gõ", () => {
     expect(formatYmd(parseDmy("09-03-2027")!)).toBe("09-03-2027");
+  });
+
+  it("maskDmy tự chèn gạch khi gõ liền số, không chen ngang khi người dùng tự gõ dấu hoặc đang xóa", () => {
+    const type = (keys: string) => [...keys].reduce((text, k) => maskDmy(text + k, text), "");
+    expect(type("02012027")).toBe("02-01-2027");
+    expect(type("02-01-2027")).toBe("02-01-2027");
+    expect(parseDmy(type("5/1/2027"))).toBe("2027-01-05");
+    expect(maskDmy("02012027", "")).toBe("02-01-2027"); // dán
+    expect(maskDmy("02-", "02-0")).toBe("02-"); // đang xóa
   });
 });

@@ -8,7 +8,7 @@ type Items = Awaited<ReturnType<typeof listBills>>["items"];
 /** Danh sách bill: mỗi dòng là một link tới chi tiết. Server component, không có trạng thái. */
 export function BillList({ items }: { items: Items }) {
   return (
-    <ul className="divide-y divide-oli border-y border-oli">
+    <ul className="divide-y divide-oli">
       {items.map((b) => (
         <li key={b.id}>
           <Link href={`/bills/${b.id}`} className="flex items-baseline justify-between gap-4 px-1 py-3 hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring">
